@@ -22,7 +22,7 @@ export function RecordsHeader({ onSearch }: { onSearch: (query: string) => void 
       crumbs={[{ name: "Home", href: "/" }, { name: "Public Record", href: "/public-record" }]}
       kicker="Public Record Africa"
       title="Africa's public records, searchable"
-      dek={`Laws, court judgments and government records with AI search, summaries and alerts. Try the preview: ${RECORDS.length} real Ugandan records, refreshed ${fmt(preview.generatedAt)}.`}
+      dek={`Search public documents and data from across Africa, with summaries and alerts. Explore government records, reports, filings and more, with every result linked to its source. Try the preview: ${RECORDS.length} Ugandan records, refreshed ${fmt(preview.generatedAt)}.`}
     >
       <form
         className="mt-8 flex max-w-3xl flex-col gap-2 sm:flex-row"
@@ -32,13 +32,13 @@ export function RecordsHeader({ onSearch }: { onSearch: (query: string) => void 
         }}
       >
         <label className="relative grow">
-          <span className="sr-only">Search Ugandan laws and judgments</span>
+          <span className="sr-only">Search public records</span>
           <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gn-500" aria-hidden />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Ugandan laws and judgments"
+            placeholder="Search public records"
             className="h-14 w-full border border-black/20 bg-white pl-12 pr-4 text-[16px] outline-none focus:border-accent"
           />
         </label>

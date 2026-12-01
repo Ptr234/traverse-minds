@@ -3,7 +3,7 @@
 export const DIVISIONS = [
   { key: "security", label: "Security", href: "/security", blurb: "Penetration testing, ISO 27001, Bank of Uganda audits and incident response." },
   { key: "thinktank", label: "Think Tank", href: "/think-tank", blurb: "Independent research on data protection, digital rights and AI governance." },
-  { key: "public-record", label: "Public Record", href: "/public-record", blurb: "Africa's laws, judgments and gazettes, searchable in one place." },
+  { key: "public-record", label: "Public Record", href: "/public-record", blurb: "Africa's public records, datasets and information, searchable in one place." },
   { key: "literacy", label: "Literacy", href: "/literacy", blurb: "Cyber-safety and digital-skills training for schools, SMEs and government." },
   { key: "events", label: "Events", href: "/events", blurb: "The Cyber Luncheon and forums for Africa's security decision-makers." },
   { key: "media", label: "Media", href: "/media", blurb: "Podcasts and explainers on technology, policy and society." },

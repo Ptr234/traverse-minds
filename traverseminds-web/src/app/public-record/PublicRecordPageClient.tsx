@@ -23,7 +23,7 @@ const FAQ: FaqItem[] = [
   {
     question: "What is Public Record Africa?",
     answer:
-      "An AI search, summary and monitoring layer over public records from African governments: legislation, court judgments, gazettes and regulatory notices. Every record links back to its official source.",
+      "A searchable home for public records and data from across Africa, including government documents, reports, datasets, gazettes and regulatory notices. AI search, summaries and monitoring help people find and use information, with every item linked to its source.",
   },
   {
     question: "Can I use it today?",
@@ -58,10 +58,10 @@ const FAQ: FaqItem[] = [
 ];
 
 const audiences = [
-  { title: "Law firms", desc: "Search court records, regulatory filings and legal precedents in seconds, starting with Uganda." },
-  { title: "Investigative journalists", desc: "Access public documents and government records to power evidence-based reporting." },
-  { title: "Researchers", desc: "Build datasets from public records for academic research, policy analysis and impact assessments." },
-  { title: "Government bodies", desc: "Monitor regulatory changes, cross-reference public filings and share information between agencies." },
+  { title: "Everyone", desc: "Find trustworthy public information for everyday questions, decisions and community life." },
+  { title: "Journalists", desc: "Explore public documents, datasets and government information to support clear, evidence-based reporting." },
+  { title: "Researchers and students", desc: "Find source material and build datasets for learning, research and policy analysis." },
+  { title: "Organisations", desc: "Track public information relevant to your work, from official notices and reports to regulatory updates." },
 ];
 
 
@@ -116,7 +116,7 @@ export function PublicRecordPageClient({
           <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
             <h2 className="font-serif text-[clamp(28px,3.6vw,44px)] font-semibold leading-[1.1] text-black">Who it&apos;s for.</h2>
             <p className="text-[17px] leading-relaxed text-gn-400">
-              Professionals who need fast, reliable access to African public documents.
+              Anyone who wants to find, understand and use reliable public information about Africa.
             </p>
           </div>
           <ol className="mt-10 grid gap-px border-t-2 border-black bg-black/15 sm:grid-cols-2 lg:grid-cols-4">
@@ -141,8 +141,8 @@ export function PublicRecordPageClient({
               We provide the intelligence layer. We never sell or restrict access to public data.
             </h2>
             <p className="text-[17px] leading-relaxed text-white/65">
-              All data indexed by Public Record Africa is sourced from publicly accessible government registries, court systems and
-              regulatory bodies. We add value through search, summarisation and monitoring, not through data restriction.
+              Public Record Africa brings together publicly accessible information from government registries, research sources,
+              official publications and more. We add value through search, summarisation and monitoring, not through data restriction.
             </p>
           </div>
         </div>

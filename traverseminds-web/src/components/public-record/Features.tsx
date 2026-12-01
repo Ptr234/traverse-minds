@@ -1,11 +1,11 @@
 import { SectionHeader } from "@/components/magazine/primitives";
 
 const features = [
-  { title: "Semantic search", description: "Search documents by meaning and context, not just keywords, to find relevant case law or regulatory updates in seconds." },
-  { title: "AI summarisation", description: "Concise summaries of lengthy documents, policy briefs and court judgments." },
+  { title: "Semantic search", description: "Search documents and datasets by meaning and context, not just keywords, to find useful information in seconds." },
+  { title: "AI summarisation", description: "Concise summaries of reports, policy briefs, public notices and other lengthy documents." },
   { title: "Smart alerts", description: "Monitor keywords, organisations or topics, and get notified when new matching records are added." },
-  { title: "Cross-border view", description: "Compare regulations and public records across East Africa, starting with Uganda and expanding to Kenya, Tanzania, Rwanda and Burundi." },
-  { title: "Growing archive", description: "Legislation and court judgments first, starting with Uganda, with gazettes and Hansard to follow." },
+  { title: "Cross-border view", description: "Explore public information across East Africa, starting with Uganda and expanding to Kenya, Tanzania, Rwanda and Burundi." },
+  { title: "Growing archive", description: "Explore records, datasets, reports and official publications, with new sources added over time." },
   { title: "Verified sources", description: "Every document links back to its official source, so you can cite it with confidence." },
 ];
 
@@ -18,7 +18,7 @@ export function Features() {
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           <h2 className="font-serif text-[clamp(28px,3.6vw,44px)] font-semibold leading-[1.1] text-black">Built to empower evidence-based action.</h2>
           <p className="text-[17px] leading-relaxed text-gn-400">
-            Search, summaries and monitoring on top of public records, with the original source always one click away.
+            Search, summaries and monitoring across public records and data, with the original source always one click away.
           </p>
         </div>
         <ol className="mt-10 grid gap-px border-t-2 border-black bg-black/15 sm:grid-cols-2 lg:grid-cols-3">

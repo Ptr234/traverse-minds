@@ -13,9 +13,9 @@ const previewCounts = {
 };
 
 export const metadata: Metadata = {
-  title: "Public Record Africa | Searchable Government Records",
+  title: "Public Record Africa | Search Public Records and Data",
   description:
-    "AI-powered search over African public records, starting with Ugandan laws and court judgments. Every record links to its official source.",
+    "Explore public records, datasets, reports and official information from across Africa. Search, understand and follow public information, with links to original sources.",
 };
 
 export default async function PublicRecordPage() {

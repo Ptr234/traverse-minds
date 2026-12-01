@@ -20,7 +20,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const divisions = [
   { label: "Traverse Security", href: "/security", description: "Cybersecurity for banks & government", icon: Shield, tagline: "Protection" },
-  { label: "Public Record Africa", href: "/public-record", description: "AI-powered public document platform", icon: Database, tagline: "Transparency" },
+  { label: "Public Record Africa", href: "/public-record", description: "Search public records, data and information", icon: Database, tagline: "Transparency" },
   { label: "Digital Literacy", href: "/literacy", description: "Cyber safety training for all", icon: BookOpen, tagline: "Education" },
   { label: "Traverse Media", href: "/media", description: "Facts & Figures Podcast", icon: Mic, tagline: "Storytelling" },
   { label: "Think Tank", href: "/think-tank", description: "Policy research & analysis", icon: Brain, tagline: "Insight" },
