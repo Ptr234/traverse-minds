@@ -49,6 +49,7 @@ const glassStyle: React.CSSProperties = {
 export function Navbar() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isMegaOpen, setIsMegaOpen] = useState(false);
+  const [isNavVisible, setIsNavVisible] = useState(true);
   const [mobileDivisionsOpen, setMobileDivisionsOpen] = useState(false);
   const pathname = usePathname();
   // URLs end in a slash (trailingSlash export); a section also counts as current on its subpages
@@ -73,6 +74,27 @@ export function Navbar() {
     document.body.style.overflow = isMobileOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [isMobileOpen]);
+
+  useEffect(() => {
+    let previousScrollY = window.scrollY;
+
+    function handleScroll() {
+      const currentScrollY = window.scrollY;
+
+      if (isMobileOpen || isMegaOpen) {
+        setIsNavVisible(true);
+      } else if (currentScrollY <= 80 || currentScrollY < previousScrollY - 8) {
+        setIsNavVisible(true);
+      } else if (currentScrollY > previousScrollY + 8) {
+        setIsNavVisible(false);
+      }
+
+      previousScrollY = currentScrollY;
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isMobileOpen, isMegaOpen]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -109,8 +131,12 @@ export function Navbar() {
   return (
     <>
       {/* ======== GatesNotes Segmented Header ======== */}
-      <nav
+      <motion.nav
         className="fixed top-0 inset-x-0 z-100"
+        initial={false}
+        animate={{ y: isNavVisible ? 0 : "-120%" }}
+        transition={{ duration: 0.28, ease }}
+        aria-hidden={!isNavVisible}
         style={{ pointerEvents: "none", paddingTop: 24 }}
       >
         <div
@@ -358,7 +384,7 @@ export function Navbar() {
             </motion.div>
           )}
         </AnimatePresence>
-      </nav>
+      </motion.nav>
 
       {/* ======== Fullscreen Mobile Menu ======== */}
       <AnimatePresence>
