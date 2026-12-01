@@ -1,0 +1,72 @@
+{
+  "sample_only": true,
+  "sample_as_of": "2026-12-01",
+  "records": [
+    {
+      "sample_record": true,
+      "signal_type": "known_exploited_vulnerability",
+      "date_observed": "2021-12-10",
+      "date_semantics": "cisa_catalog_added",
+      "source_class": "public",
+      "source_name": "CISA Known Exploited Vulnerabilities catalog",
+      "source_url": "https://content.govdelivery.com/accounts/USDHSCISA/bulletins/30058f1",
+      "affected_technology": {
+        "vendor": "Apache",
+        "product": "Log4j2",
+        "technology_category": "logging_library"
+      },
+      "sector_category": "not_attributed",
+      "cve_id": "CVE-2021-44228",
+      "kev_status": "listed",
+      "confidence_level": "high",
+      "confidence_scope": "CISA's catalog announcement identifies this CVE as added based on evidence of active exploitation; this does not establish use or exposure at any specific organisation.",
+      "region": "not_specified_by_source",
+      "handling_anonymisation_flag": "public_source_no_personal_data",
+      "local_exposure_status": "not_assessed"
+    },
+    {
+      "sample_record": true,
+      "signal_type": "known_exploited_vulnerability",
+      "date_observed": "2023-06-02",
+      "date_semantics": "cisa_catalog_added",
+      "source_class": "public",
+      "source_name": "CISA/FBI joint advisory on MOVEit Transfer exploitation",
+      "source_url": "https://www.cisa.gov/sites/default/files/2023-06/aa23-158a-stopransomware-cl0p-ransomware-gang-exploits-moveit-vulnerability_7.pdf",
+      "affected_technology": {
+        "vendor": "Progress Software",
+        "product": "MOVEit Transfer",
+        "technology_category": "managed_file_transfer"
+      },
+      "sector_category": "not_attributed",
+      "cve_id": "CVE-2023-34362",
+      "kev_status": "listed",
+      "confidence_level": "high",
+      "confidence_scope": "The CISA/FBI advisory states CISA added this CVE to KEV based on evidence of active exploitation; this does not establish use or exposure at any specific organisation.",
+      "region": "not_specified_by_source",
+      "handling_anonymisation_flag": "public_source_no_personal_data",
+      "local_exposure_status": "not_assessed"
+    },
+    {
+      "sample_record": true,
+      "signal_type": "known_exploited_vulnerability",
+      "date_observed": "2024-04-12",
+      "date_semantics": "cisa_catalog_added",
+      "source_class": "public",
+      "source_name": "NVD CVE-2024-3400 record with CISA KEV reference",
+      "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3400",
+      "affected_technology": {
+        "vendor": "Palo Alto Networks",
+        "product": "PAN-OS",
+        "technology_category": "firewall_operating_system"
+      },
+      "sector_category": "not_attributed",
+      "cve_id": "CVE-2024-3400",
+      "kev_status": "listed",
+      "confidence_level": "high",
+      "confidence_scope": "NVD identifies the CVE as listed in CISA KEV with an April 12, 2024 catalog date; this does not establish use or exposure at any specific organisation.",
+      "region": "not_specified_by_source",
+      "handling_anonymisation_flag": "public_source_no_personal_data",
+      "local_exposure_status": "not_assessed"
+    }
+  ]
+}

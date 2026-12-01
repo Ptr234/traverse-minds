@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://traverseminds.com/schemas/cyber-tracer-threat-watch-sample.schema.json",
+  "title": "Cyber Tracer Threat Watch sample pack",
+  "description": "Proposed schema for provenance-preserving public threat signals. Sample records do not imply local exposure.",
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": [
+        "sample_record",
+        "signal_type",
+        "date_observed",
+        "date_semantics",
+        "source_class",
+        "source_name",
+        "source_url",
+        "affected_technology",
+        "sector_category",
+        "cve_id",
+        "kev_status",
+        "confidence_level",
+        "confidence_scope",
+        "region",
+        "handling_anonymisation_flag",
+        "local_exposure_status"
+      ],
+      "properties": {
+        "sample_record": { "const": true },
+        "signal_type": { "type": "string", "enum": ["known_exploited_vulnerability"] },
+        "date_observed": { "type": "string", "format": "date", "description": "Date CISA added the CVE to KEV; not a local observation date." },
+        "date_semantics": { "const": "cisa_catalog_added" },
+        "source_class": { "type": "string", "enum": ["public", "aggregate"] },
+        "source_name": { "type": "string", "minLength": 1 },
+        "source_url": { "type": "string", "format": "uri" },
+        "affected_technology": {
+          "type": "object",
+          "required": ["vendor", "product", "technology_category"],
+          "properties": {
+            "vendor": { "type": "string" },
+            "product": { "type": "string" },
+            "technology_category": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "sector_category": { "type": "string", "description": "Use not_attributed unless the cited source supports a sector." },
+        "cve_id": { "type": "string", "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$" },
+        "kev_status": { "type": "string", "enum": ["listed"] },
+        "confidence_level": { "type": "string", "enum": ["high", "medium", "low"] },
+        "confidence_scope": { "type": "string", "description": "State what the confidence applies to and what it does not establish." },
+        "region": { "type": "string", "description": "Use not_specified_by_source unless geography is explicitly evidenced." },
+        "handling_anonymisation_flag": {
+          "type": "string",
+          "enum": ["public_source_no_personal_data", "aggregated_anonymised", "restricted_review_required"]
+        },
+        "local_exposure_status": { "type": "string", "enum": ["not_assessed", "partner_confirmed", "partner_disconfirmed"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "required": ["sample_only", "sample_as_of", "records"],
+  "properties": {
+    "sample_only": { "const": true },
+    "sample_as_of": { "type": "string", "format": "date" },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/record" }
+    }
+  },
+  "additionalProperties": false
+}

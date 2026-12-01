@@ -58,7 +58,7 @@ const FAQ: FaqItem[] = [
 ];
 
 const audiences = [
-  { title: "Everyone", desc: "Find trustworthy public information for everyday questions, decisions and community life." },
+  { title: "Citizens", desc: "Find trustworthy public information for everyday questions, decisions and community life." },
   { title: "Journalists", desc: "Explore public documents, datasets and government information to support clear, evidence-based reporting." },
   { title: "Researchers and students", desc: "Find source material and build datasets for learning, research and policy analysis." },
   { title: "Organisations", desc: "Track public information relevant to your work, from official notices and reports to regulatory updates." },
