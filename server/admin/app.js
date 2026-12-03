@@ -468,12 +468,18 @@ async function renderFunding() {
     ...data.applications.map((row) => ({ value: `application:${row.id}`, label: `Application · ${row.funder || "Unnamed funder"} — ${row.opportunity || "Unnamed opportunity"}`, row })),
     ...data.followUps.map((row, index) => ({ value: `followup:${index}`, label: `Existing follow-up · ${row.funder || "Unnamed funder"} — ${row.opportunity || "Unnamed opportunity"}`, row })),
   ];
-  const followUpSource = [{ value: "manual", label: "Enter a new funder or opportunity" }, ...followUpOptions];
+  const followUpSource = [{ value: "manual", label: "Manual entry (type details below)" }, ...followUpOptions];
   const followUpsCard = h("section", { class: "card flush funding-wide" },
     h("div", { class: "card-head" }, editCopy("followUpsTitle", "Follow-ups section title"), isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add follow-up", [
-      { key: "source", label: "Follow up on", type: "select", value: "manual", options: followUpSource, onChange: (value, controls) => {
+      { key: "source", label: "Link to an application (optional)", type: "select", value: "manual", options: followUpSource, onChange: (value, controls) => {
         const selected = followUpOptions.find((option) => option.value === value)?.row;
-        if (!selected) { controls.applicationId.value = ""; return; }
+        if (!selected) {
+          controls.applicationId.value = "";
+          controls.funder.value = "";
+          controls.opportunity.value = "";
+          controls.status.value = applicationStatusOptions[0]?.value ?? "";
+          return;
+        }
         if (selected) {
           controls.funder.value = selected.funder || "";
           controls.opportunity.value = selected.opportunity || "";
