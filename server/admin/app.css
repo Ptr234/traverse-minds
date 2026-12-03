@@ -182,9 +182,9 @@ dl.fields dd { white-space: pre-wrap; word-break: break-word; color: var(--ink);
 .funding-dialog-close:hover { background: var(--bg); color: var(--ink); }
 .funding-dialog-fields { display: grid; gap: 14px; max-height: min(60vh, 520px); overflow: auto; }
 .funding-dialog-field { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
-.funding-dialog-field input, .funding-dialog-field textarea { width: 100%; min-height: 40px; padding: 9px 10px; border: 1px solid #c9cbd0; border-radius: 4px; background: #fff; font-weight: 400; }
+.funding-dialog-field input, .funding-dialog-field select, .funding-dialog-field textarea { width: 100%; min-height: 40px; padding: 9px 10px; border: 1px solid #c9cbd0; border-radius: 4px; background: #fff; font-weight: 400; }
 .funding-dialog-field textarea { min-height: 78px; resize: vertical; }
-.funding-dialog-field input:focus, .funding-dialog-field textarea:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+.funding-dialog-field input:focus, .funding-dialog-field select:focus, .funding-dialog-field textarea:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
 .funding-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .funding-grid th { color: #535861; background: #f6f7f9; }
 .funding-grid td { padding: 8px 10px; }

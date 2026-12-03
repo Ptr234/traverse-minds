@@ -214,7 +214,12 @@ function fundingEditor(item, key, label, onSave, { type = "text", multiline = fa
   if (!isAdmin()) return h("span", { class: "funding-readonly" }, shown);
   const trigger = h("button", { type: "button", class: "funding-value", "aria-label": `Edit ${label}: ${shown}` }, shown);
   trigger.onclick = () => {
-    const control = multiline
+    const control = type === "select"
+      ? h("select", { class: "funding-inline-editor", "aria-label": label },
+        ...((options.options || []).some((option) => String(option.value) === String(original)) || !original
+          ? options.options || []
+          : [{ value: original, label: original }, ...(options.options || [])]).map((option) => h("option", { value: option.value, selected: String(option.value) === String(original) }, option.label)))
+      : multiline
       ? h("textarea", { class: "funding-inline-editor multiline", rows: "2", placeholder, "aria-label": label })
       : h("input", { class: "funding-inline-editor", type, value: String(original), placeholder, min: type === "number" ? "0" : null, step: type === "number" ? "1" : null, "aria-label": label });
     if (multiline) control.value = String(original);
@@ -248,6 +253,53 @@ async function renderFunding() {
   const edit = (item, key, label, options = {}) => fundingEditor(item, key, label,
     (value) => { item[key] = options.type === "number" ? Math.max(0, Number(value) || 0) : value; save([label]); }, options);
   const editCopy = (key, label, options) => edit(copy, key, label, options);
+  const applicationStatusOptions = data.statuses.map((row) => ({ value: row.label, label: row.label }));
+  const changeApplicationStatus = (application, status) => {
+    const previous = application.status || "";
+    if (previous === status) return;
+    const previousCount = data.statuses.find((row) => row.label === previous);
+    const nextCount = data.statuses.find((row) => row.label === status);
+    if (previousCount) previousCount.count = Math.max(0, Number(previousCount.count) - 1);
+    if (nextCount) nextCount.count = Number(nextCount.count) + 1;
+    application.status = status;
+    if (application.id) data.followUps.filter((row) => row.applicationId === application.id).forEach((row) => { row.status = status; });
+  };
+  const editApplication = (application, key, label, options = {}) => fundingEditor(application, key, label, (value) => {
+    if (key === "status") changeApplicationStatus(application, value);
+    else {
+      application[key] = value;
+      if (["funder", "opportunity"].includes(key) && application.id) {
+        data.followUps.filter((row) => row.applicationId === application.id).forEach((row) => { row[key] = value; });
+      }
+    }
+    save([label, ...(key === "status" ? ["application status counts", "linked follow-ups"] : [])]);
+  }, options);
+  const editFollowUp = (followUp, key, label, options = {}) => fundingEditor(followUp, key, label, (value) => {
+    const application = data.applications.find((row) => row.id && row.id === followUp.applicationId);
+    if (key === "status" && application) changeApplicationStatus(application, value);
+    else {
+      followUp[key] = value;
+      if (["funder", "opportunity"].includes(key) && application) {
+        application[key] = value;
+        data.followUps.filter((row) => row.applicationId === application.id).forEach((row) => { row[key] = value; });
+      }
+    }
+    save([label, ...(application ? ["linked application"] : [])]);
+  }, options);
+  const addApplication = (row) => {
+    row.id = crypto.randomUUID();
+    data.applications.push(row);
+    const status = data.statuses.find((item) => item.label === row.status);
+    if (status) status.count = Number(status.count) + 1;
+    save(["add application", "application status counts"]);
+  };
+  const removeApplication = (application) => {
+    data.applications.splice(data.applications.indexOf(application), 1);
+    const status = data.statuses.find((item) => item.label === application.status);
+    if (status) status.count = Math.max(0, Number(status.count) - 1);
+    data.followUps.filter((row) => row.applicationId === application.id).forEach((row) => { delete row.applicationId; });
+    save(["remove application", "application status counts"]);
+  };
   const metricValue = (metric) => {
     if (metric.manualValue != null) return Number(metric.manualValue) || 0;
     if (metric.key === "live") return data.statuses.filter((s) => ["Awaiting reply", "In conversation", "Shortlisted"].includes(s.label)).reduce((sum, s) => sum + Number(s.count || 0), 0);
@@ -289,6 +341,7 @@ async function renderFunding() {
             : h("input", { type: field.type || "text", name: field.key, min: field.type === "number" ? "0" : null, step: field.type === "number" ? "1" : null, value: field.value ?? "", "aria-label": field.label });
         controls[field.key] = control;
         if (field.onChange) control.addEventListener("change", () => field.onChange(control.value, controls));
+        if (field.type === "hidden") return control;
         return h("label", { class: "funding-dialog-field" }, h("span", {}, field.label), control);
       })),
       h("div", { class: "funding-dialog-actions" }, h("button", { type: "button", class: "btn secondary", onclick: () => dialog.close() }, "Cancel"), h("button", { type: "submit", class: "btn accent" }, "Add")));
@@ -370,14 +423,14 @@ async function renderFunding() {
   const statusChart = fundingBarChart("Applications by status", data.statuses.map((row) => ({ label: row.label, value: Number(row.count) || 0 })), statusMax, statusTicks);
 
   const applicationRows = data.applications.map((row) => h("tr", {},
-    h("td", {}, edit(row, "funder", "Funder / platform")),
-    h("td", {}, edit(row, "opportunity", "Opportunity", { multiline: true })),
+    h("td", {}, editApplication(row, "funder", "Funder / platform")),
+    h("td", {}, editApplication(row, "opportunity", "Opportunity", { multiline: true })),
     h("td", { class: "num" }, edit(row, "requestedUsd", "Requested amount in USD", { type: "number", format: money })),
-    h("td", {}, edit(row, "status", "Application status")),
+    h("td", {}, editApplication(row, "status", "Application status", { type: "select", options: applicationStatusOptions })),
     h("td", {}, edit(row, "nextActionDate", "Next action date", { type: "date", format: formatFundingDate })),
-    h("td", {}, isAdmin() ? h("button", { class: "btn link", onclick: () => removeRow(data.applications, row), "aria-label": `Remove ${row.funder || "application"}` }, "Remove") : null)));
+    h("td", {}, isAdmin() ? h("button", { class: "btn link", onclick: () => removeApplication(row), "aria-label": `Remove ${row.funder || "application"}` }, "Remove") : null)));
   const applicationsCard = h("section", { class: "card flush funding-wide" },
-    h("div", { class: "card-head" }, h("h2", {}, "Applications log"), isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add application", [{ key: "funder", label: "Funder / platform" }, { key: "opportunity", label: "Opportunity", multiline: true }, { key: "requestedUsd", label: "Requested amount (USD)", type: "number", value: 0 }, { key: "status", label: "Status" }, { key: "nextActionDate", label: "Next action date", type: "date" }], (row) => addRow(data.applications, row)) }, "Add application") : null),
+    h("div", { class: "card-head" }, h("h2", {}, "Applications log"), isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add application", [{ key: "funder", label: "Funder / platform" }, { key: "opportunity", label: "Opportunity", multiline: true }, { key: "requestedUsd", label: "Requested amount (USD)", type: "number", value: 0 }, { key: "status", label: "Status", type: "select", value: applicationStatusOptions[0]?.value ?? "", options: applicationStatusOptions }, { key: "nextActionDate", label: "Next action date", type: "date" }], addApplication) }, "Add application") : null),
     data.applications.length ? fundingTable(["Funder / platform", "Opportunity", "Requested (USD)", "Status", "Next action", ""], applicationRows) : h("p", { class: "muted funding-empty" }, "No applications recorded yet. Add an application to begin tracking individual opportunities."));
 
   const readinessRows = data.readiness.map((row) => {
@@ -405,13 +458,14 @@ async function renderFunding() {
     return { label: row.area, value: items.length ? Math.round(items.filter((item) => item.done).length / items.length * 100) : 0 };
   }), 100, [0, 25, 50, 75, 100], (value) => `${value}%`);
 
+  data.applications.forEach((row) => { row.id ||= crypto.randomUUID(); });
   const followUpRows = data.followUps.map((row) => h("tr", {},
-    h("td", {}, edit(row, "date", "Follow-up date", { type: "date", format: formatFundingDate })),
-    h("td", {}, edit(row, "funder", "Funder / platform")), h("td", {}, edit(row, "opportunity", "Opportunity", { multiline: true })),
-    h("td", {}, edit(row, "status", "Application status")),
+    h("td", {}, editFollowUp(row, "date", "Follow-up date", { type: "date", format: formatFundingDate })),
+    h("td", {}, editFollowUp(row, "funder", "Funder / platform")), h("td", {}, editFollowUp(row, "opportunity", "Opportunity", { multiline: true })),
+    h("td", {}, editFollowUp(row, "status", "Follow-up status", { type: "select", options: applicationStatusOptions })),
     h("td", {}, isAdmin() ? h("button", { class: "btn link", onclick: () => removeRow(data.followUps, row), "aria-label": "Remove follow-up" }, "Remove") : null)));
   const followUpOptions = [
-    ...data.applications.map((row, index) => ({ value: `application:${index}`, label: `Application · ${row.funder || "Unnamed funder"} — ${row.opportunity || "Unnamed opportunity"}`, row })),
+    ...data.applications.map((row) => ({ value: `application:${row.id}`, label: `Application · ${row.funder || "Unnamed funder"} — ${row.opportunity || "Unnamed opportunity"}`, row })),
     ...data.followUps.map((row, index) => ({ value: `followup:${index}`, label: `Existing follow-up · ${row.funder || "Unnamed funder"} — ${row.opportunity || "Unnamed opportunity"}`, row })),
   ];
   const followUpSource = [{ value: "manual", label: "Enter a new funder or opportunity" }, ...followUpOptions];
@@ -419,14 +473,17 @@ async function renderFunding() {
     h("div", { class: "card-head" }, editCopy("followUpsTitle", "Follow-ups section title"), isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add follow-up", [
       { key: "source", label: "Follow up on", type: "select", value: "manual", options: followUpSource, onChange: (value, controls) => {
         const selected = followUpOptions.find((option) => option.value === value)?.row;
+        if (!selected) { controls.applicationId.value = ""; return; }
         if (selected) {
           controls.funder.value = selected.funder || "";
           controls.opportunity.value = selected.opportunity || "";
           controls.status.value = selected.status || "";
+          controls.applicationId.value = selected.id || selected.applicationId || "";
         }
       } },
       { key: "date", label: "Next follow-up", type: "date" }, { key: "funder", label: "Funder / platform" },
-      { key: "opportunity", label: "Opportunity", multiline: true }, { key: "status", label: "Status" },
+      { key: "opportunity", label: "Opportunity", multiline: true }, { key: "status", label: "Status", type: "select", value: applicationStatusOptions[0]?.value ?? "", options: applicationStatusOptions },
+      { key: "applicationId", type: "hidden", value: "" },
     ], ({ source, ...row }) => addRow(data.followUps, row)) }, "Add follow-up") : null),
     fundingTable([editCopy("followUpDate", "Follow-up date column"), editCopy("funder", "Funder column"), editCopy("opportunity", "Opportunity column"), editCopy("status", "Status column"), ""], followUpRows));
 
