@@ -208,7 +208,7 @@ function formatFundingDate(iso) {
   return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-function fundingEditor(item, key, label, onSave, { type = "text", multiline = false, format, emptyLabel = "Add value", placeholder = emptyLabel } = {}) {
+function fundingEditor(item, key, label, onSave, { type = "text", multiline = false, format, emptyLabel = "Add value", placeholder = emptyLabel, options: choices = [] } = {}) {
   const original = item[key] ?? "";
   const shown = format ? format(original) : (original || emptyLabel);
   if (!isAdmin()) return h("span", { class: "funding-readonly" }, shown);
@@ -216,9 +216,9 @@ function fundingEditor(item, key, label, onSave, { type = "text", multiline = fa
   trigger.onclick = () => {
     const control = type === "select"
       ? h("select", { class: "funding-inline-editor", "aria-label": label },
-        ...((options.options || []).some((option) => String(option.value) === String(original)) || !original
-          ? options.options || []
-          : [{ value: original, label: original }, ...(options.options || [])]).map((option) => h("option", { value: option.value, selected: String(option.value) === String(original) }, option.label)))
+        ...(choices.some((option) => String(option.value) === String(original)) || !original
+          ? choices
+          : [{ value: original, label: original }, ...choices]).map((option) => h("option", { value: option.value, selected: String(option.value) === String(original) }, option.label)))
       : multiline
       ? h("textarea", { class: "funding-inline-editor multiline", rows: "2", placeholder, "aria-label": label })
       : h("input", { class: "funding-inline-editor", type, value: String(original), placeholder, min: type === "number" ? "0" : null, step: type === "number" ? "1" : null, "aria-label": label });
