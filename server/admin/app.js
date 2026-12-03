@@ -476,7 +476,9 @@ function shell(content) {
   const current = location.hash.split("?")[0].replace(/\/\d+$/, "") || "#/overview";
   return h("div", { class: "shell" },
     h("aside", { class: "sidebar" },
-      h("div", { class: "brand" }, "Traverse", h("span", {}, "Minds"), h("small", {}, "Admin")),
+      h("div", { class: "brand" },
+        h("img", { class: "brand-mark", src: "/admin/brand.svg", alt: "" }),
+        h("div", { class: "brand-name" }, "Traverse", h("span", {}, "Minds"), h("small", {}, "Admin"))),
       h("nav", { class: "nav", "aria-label": "Admin" },
         NAV.filter((n) => !n.admin || isAdmin()).map((n) =>
           h("a", { href: n.hash === "#/leads" ? state.lastLeadsHash : n.hash, class: current === n.hash ? "active" : null, "aria-current": current === n.hash ? "page" : null },

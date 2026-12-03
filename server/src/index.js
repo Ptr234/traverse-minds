@@ -73,8 +73,8 @@ async function tokenList(req, res, url) {
 
 // ── dashboard static files ─────────────────────────────────────────────────
 
-const ADMIN_FILES = { "/admin": "index.html", "/admin/": "index.html", "/admin/app.js": "app.js", "/admin/app.css": "app.css" };
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8" };
+const ADMIN_FILES = { "/admin": "index.html", "/admin/": "index.html", "/admin/app.js": "app.js", "/admin/app.css": "app.css", "/admin/brand.svg": "brand.svg", "/favicon.ico": "favicon.ico" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 async function serveAdminFile(res, file) {
@@ -104,7 +104,6 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === "GET" && ADMIN_FILES[url.pathname]) return await serveAdminFile(res, ADMIN_FILES[url.pathname]);
     if (req.method === "GET" && url.pathname === "/") return send(res, 302, "", { Location: "/admin" });
-    if (req.method === "GET" && url.pathname === "/favicon.ico") return send(res, 204, "");
     throw new HttpError(404, "Not found");
   } catch (err) {
     if (!(err instanceof HttpError)) console.error(err);
