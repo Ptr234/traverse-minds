@@ -49,6 +49,15 @@ CREATE TABLE IF NOT EXISTS audit_log (
   detail         JSONB,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- One shared funding dashboard document. It is intentionally created empty;
+-- the admin can import the values supplied for the dashboard.
+CREATE TABLE IF NOT EXISTS funding_tracker (
+  id          SMALLINT PRIMARY KEY CHECK (id = 1),
+  data        JSONB NOT NULL,
+  updated_by  BIGINT REFERENCES admin_users(id) ON DELETE SET NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log (created_at DESC);
 -- Lead history and the first-response metric look up audit rows per submission
 CREATE INDEX IF NOT EXISTS idx_audit_submission ON audit_log (submission_id) WHERE submission_id IS NOT NULL;

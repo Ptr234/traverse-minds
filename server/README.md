@@ -64,6 +64,7 @@ Redeploy the site after saving. Submit the contact form once and check it appear
 - **Lead page:** all submitted fields, other submissions from the same email, reply by email or WhatsApp, copy contact details, one-click next status, internal notes (Ctrl+Enter saves), change history. If someone else saved the lead while you were editing, you're asked to reload instead of overwriting their changes.
 - **Delete data** (admins): permanently removes a person's submission for data-protection requests under Uganda's Data Protection and Privacy Act, 2019. The audit log keeps a record that a deletion happened, without the personal data.
 - **Users / Audit log** (admins). The audit log is paged and filterable by action.
+- **Funding tracker:** dashboard values, application records, readiness checklists, follow-ups and programmes are shared across staff accounts in Postgres. Admins can import/export tracker data, reset the tracker and review changes in the audit log. The dashboard starts with the provided summary figures; individual application records and checklist task names start empty until staff enter them.
 
 Roles: **viewer** can see and update leads; **admin** can also export, delete, manage users and see the audit log.
 

@@ -309,6 +309,69 @@ async function auditLog(user, url) {
   return { count, page, pageSize: AUDIT_PAGE_SIZE, rows, actions: actions.map((a) => a.action) };
 }
 
+async function getFundingTracker() {
+  const [row] = await sql`SELECT data, updated_at, updated_by FROM funding_tracker WHERE id = 1`;
+  return { data: row?.data ?? null, updatedAt: row?.updated_at ?? null, updatedBy: row?.updated_by ?? null };
+}
+
+async function saveFundingTracker(req, user) {
+  requireAdmin(user);
+  const body = await readJson(req);
+  const data = body.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpError(400, "Tracker data must be an object");
+  if (!["metrics", "statuses", "readiness", "applications", "followUps", "programmes", "copy"].every((key) => key in data)) {
+    throw new HttpError(400, "Tracker data is incomplete");
+  }
+  if (!["metrics", "statuses", "readiness", "applications", "followUps", "programmes"].every((key) => Array.isArray(data[key])) || !data.copy || typeof data.copy !== "object" || Array.isArray(data.copy)) {
+    throw new HttpError(400, "Tracker sections must be arrays and dashboard labels must be an object");
+  }
+  const isText = (value) => typeof value === "string";
+  const isCount = (value) => Number.isFinite(Number(value)) && Number(value) >= 0;
+  const valid = Object.values(data.copy).every(isText)
+    && data.metrics.every((row) => row && isText(row.key) && isText(row.label) && isText(row.tone) && ["number", "currency", "percent"].includes(row.format) && isCount(row.value) && (row.manualValue == null || isCount(row.manualValue)))
+    && data.statuses.every((row) => row && isText(row.label) && isCount(row.count))
+    && data.readiness.every((row) => row && isText(row.area) && Array.isArray(row.checklist) && row.checklist.every((item) => item && isText(item.label) && typeof item.done === "boolean"))
+    && data.applications.every((row) => row && [row.funder, row.opportunity, row.status, row.nextActionDate].every(isText) && isCount(row.requestedUsd))
+    && data.followUps.every((row) => row && [row.date, row.funder, row.opportunity, row.status].every(isText))
+    && data.programmes.every((row) => row && [row.date, row.name, row.window, row.fit].every(isText));
+  if (!valid) throw new HttpError(400, "Funding tracker rows contain invalid values");
+  if (data.metrics.length > 30 || data.statuses.length > 50 || data.readiness.length > 50 || data.applications.length > 100 || data.followUps.length > 100 || data.programmes.length > 100) {
+    throw new HttpError(400, "Tracker has too many rows");
+  }
+  if (Buffer.byteLength(JSON.stringify(data), "utf8") > 220 * 1024) throw new HttpError(413, "Tracker data is too large");
+  const expectedUpdatedAt = body.expectedUpdatedAt == null ? null : Date.parse(body.expectedUpdatedAt);
+  if (expectedUpdatedAt != null && Number.isNaN(expectedUpdatedAt)) throw new HttpError(400, "Invalid expectedUpdatedAt");
+  const fields = Array.isArray(body.changedFields) ? body.changedFields.filter((x) => typeof x === "string").slice(0, 20) : [];
+  return sql.begin(async (tx) => {
+    await tx`SELECT pg_advisory_xact_lock(731904216)`;
+    const [current] = await tx`SELECT updated_at FROM funding_tracker WHERE id = 1 FOR UPDATE`;
+    if ((expectedUpdatedAt == null && current) || (expectedUpdatedAt != null && (!current || current.updated_at.getTime() !== expectedUpdatedAt))) {
+      throw new HttpError(409, "Another admin updated the funding tracker. Reload to get the latest version before saving.");
+    }
+    const [row] = await tx`
+      INSERT INTO funding_tracker (id, data, updated_by)
+      VALUES (1, ${tx.json(data)}, ${user.id})
+      ON CONFLICT (id) DO UPDATE SET
+        data = excluded.data,
+        updated_by = excluded.updated_by,
+        updated_at = now()
+      RETURNING data, updated_at, updated_by`;
+    await tx`
+      INSERT INTO audit_log (user_id, action, detail)
+      VALUES (${user.id}, 'update_funding_tracker', ${tx.json({ fields })})`;
+    return { data: row.data, updatedAt: row.updated_at, updatedBy: row.updated_by };
+  });
+}
+
+async function resetFundingTracker(user) {
+  requireAdmin(user);
+  return sql.begin(async (tx) => {
+    await tx`DELETE FROM funding_tracker WHERE id = 1`;
+    await tx`INSERT INTO audit_log (user_id, action, detail) VALUES (${user.id}, 'reset_funding_tracker', ${tx.json({ resetToInitialValues: true })})`;
+    return { ok: true };
+  });
+}
+
 /** Routes /admin/api/*. Returns true if handled. */
 export async function handleAdminApi(req, res, url) {
   const path = url.pathname.replace(/^\/admin\/api/, "");
@@ -332,6 +395,9 @@ export async function handleAdminApi(req, res, url) {
     "POST /password": () => changeOwnPassword(req, user),
     "GET /stats": () => stats(),
     "GET /badge": () => badge(),
+    "GET /funding": () => getFundingTracker(),
+    "PUT /funding": () => saveFundingTracker(req, user),
+    "DELETE /funding": () => resetFundingTracker(user),
     "GET /submissions": () => listSubmissions(url),
     "PATCH /submissions": () => bulkUpdate(req, user),
     "GET /export.csv": () => exportCsv(res, user, url),

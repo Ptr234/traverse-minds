@@ -121,11 +121,356 @@ function renderLogin(message = "") {
 // ── shell ────────────────────────────────────────────────────────────────
 const NAV = [
   { hash: "#/overview", label: "Overview" },
+  { hash: "#/funding", label: "Funding tracker" },
   { hash: "#/leads", label: "Leads", badge: true },
   { hash: "#/users", label: "Users", admin: true },
   { hash: "#/audit", label: "Audit log", admin: true },
   { hash: "#/account", label: "My account" },
 ];
+
+// The database stays empty until an admin saves or imports the initial dashboard data.
+const FUNDING_PREVIEW_KEY = "tm-funding-preview-v2";
+const isFundingPreview = () => ["localhost", "127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).get("preview") === "1";
+const INITIAL_FUNDING_DATA = {
+  applications: [],
+  copy: {
+    title: "TMA Funding Dashboard",
+    updatedNote: "Updated 3 Dec 2026",
+    statusTitle: "Applications by status", statusName: "Status", statusCount: "Count",
+    readinessTitle: "Readiness by area", readinessArea: "Area", readinessScore: "Score", readinessDone: "Done", readinessItems: "Items",
+    followUpsTitle: "Follow-ups due (next 8)", followUpDate: "Next follow-up", funder: "Funder / platform", opportunity: "Opportunity", status: "Status",
+    programmesTitle: "Programmes to watch (next 8)", checkDate: "Check from", programme: "Programme", expectedWindow: "Expected window", fit: "Fit", checklist: "Checklist",
+  },
+  metrics: [
+    { key: "applications", label: "Applications logged", value: 6, format: "number", tone: "orange" },
+    { key: "sent", label: "Sent", value: 3, format: "number", tone: "purple" },
+    { key: "live", label: "Live (awaiting / in talks / shortlisted)", value: 2, format: "number", tone: "blue" },
+    { key: "awarded", label: "Awarded", value: 0, format: "number", tone: "charcoal" },
+    { key: "requested", label: "Requested (USD)", value: 125000, format: "currency", tone: "blue" },
+    { key: "awardedUsd", label: "Awarded (USD)", value: 0, format: "currency", tone: "charcoal" },
+    { key: "readiness", label: "TMA readiness", value: 0, format: "percent", tone: "orange" },
+    { key: "followUps", label: "Follow-ups due in 7 days", value: 1, format: "number", tone: "purple" },
+  ],
+  statuses: [
+    { label: "Drafting", count: 3 }, { label: "Sent", count: 0 }, { label: "Awaiting reply", count: 1 },
+    { label: "In conversation", count: 1 }, { label: "Shortlisted", count: 0 }, { label: "Awarded", count: 0 },
+    { label: "Declined", count: 0 }, { label: "No response", count: 0 },
+  ],
+  readiness: ["Legal & governance", "Finance", "Policies", "Track record", "Partnerships", "Registrations", "Products"].map((area, i) => ({
+    area, checklist: Array.from({ length: [4, 4, 5, 5, 3, 3, 2][i] }, () => ({ label: "", done: false })),
+  })),
+  followUps: [
+    { date: "2026-12-05", funder: "African Union Commission – Africa Think Tank Platform", opportunity: "Partnership enquiry: think-tank database, events, link to digitalisation consortia", status: "Drafting" },
+    { date: "2026-12-17", funder: "Mozilla Foundation", opportunity: "Fellowship 2027 – letter of intent", status: "Drafting" },
+  ],
+  programmes: [
+    { date: "2026-12-01", name: "Africa Think Tank Platform (ATTP) – events, fellowships, think-tank database; later the special fund", window: "No new consortium call announced. Special fund is meant to finance grants to more think tanks later.", fit: "High" },
+    { date: "2026-12-01", name: "Africa Digital Rights Fund (ADRF)", window: "No 2026 call seen yet – watch cineasa.org and its team for grants to more think tanks.", fit: "High" },
+    { date: "2026-12-15", name: "TEF Entrepreneurship Programme 2027", window: "Likely 1 Jan – 1 Mar 2027 (same pattern 2025 and 2026)", fit: "Medium" },
+    { date: "2027-01-15", name: "AID – Responsible AI, Empowering People (incl. AGN network)", window: "Programmes run to 2028 – calls appear without fixed dates", fit: "Medium" },
+    { date: "2027-02-15", name: "Code for Africa AI Sandbox seed grants and fellowships", window: "Likely Mar–Apr 2027", fit: "Medium" },
+    { date: "2027-03-01", name: "AI Civic Tech Fund (3rd cohort)", window: "Not announced – a third round with a fit in 2027 likely", fit: "Medium" },
+    { date: "2027-03-01", name: "FifAfrica 2027 – session proposals and travel support", window: "Session call likely Apr–May 2027", fit: "Medium" },
+    { date: "2027-03-15", name: "National Science Week Innovation Challenge", window: "Likely Apr 2027", fit: "Low" },
+  ],
+};
+const money = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n || 0);
+function fundingTable(headers, rows) {
+  return h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, h("tr", {}, ...headers.map((x) => h("th", {}, x)))), h("tbody", {}, ...rows)));
+}
+async function loadFundingData() {
+  if (isFundingPreview()) {
+    const raw = localStorage.getItem(FUNDING_PREVIEW_KEY);
+    try {
+      const data = raw ? JSON.parse(raw) : structuredClone(INITIAL_FUNDING_DATA);
+      data.applications ??= [];
+      return { data, saved: Boolean(raw) };
+    }
+    catch { return { data: structuredClone(INITIAL_FUNDING_DATA), saved: false }; }
+  }
+  const result = await api("/funding");
+  const data = result.data ?? structuredClone(INITIAL_FUNDING_DATA);
+  data.applications ??= [];
+  return { data, saved: Boolean(result.data), updatedAt: result.updatedAt };
+}
+
+async function persistFundingData(data, changedFields = [], expectedUpdatedAt = null) {
+  if (isFundingPreview()) {
+    localStorage.setItem(FUNDING_PREVIEW_KEY, JSON.stringify(data));
+    return { saved: true };
+  }
+  return api("/funding", { method: "PUT", body: { data, changedFields, expectedUpdatedAt } });
+}
+
+function formatFundingDate(iso) {
+  if (!iso) return "Add date";
+  const date = new Date(`${iso}T12:00:00`);
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function fundingEditor(item, key, label, onSave, { type = "text", multiline = false, format, emptyLabel = "Add value", placeholder = emptyLabel } = {}) {
+  const original = item[key] ?? "";
+  const shown = format ? format(original) : (original || emptyLabel);
+  if (!isAdmin()) return h("span", { class: "funding-readonly" }, shown);
+  const trigger = h("button", { type: "button", class: "funding-value", "aria-label": `Edit ${label}: ${shown}` }, shown);
+  trigger.onclick = () => {
+    const control = multiline
+      ? h("textarea", { class: "funding-inline-editor multiline", rows: "2", placeholder, "aria-label": label })
+      : h("input", { class: "funding-inline-editor", type, value: String(original), placeholder, min: type === "number" ? "0" : null, step: type === "number" ? "1" : null, "aria-label": label });
+    if (multiline) control.value = String(original);
+    trigger.replaceWith(control);
+    control.focus();
+    if (type === "text" && !multiline) control.select();
+    const cancel = () => { control.value = String(original); control.blur(); };
+    control.addEventListener("change", () => onSave(control.value), { once: true });
+    control.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") { event.preventDefault(); cancel(); }
+      if (event.key === "Enter" && (!multiline || event.ctrlKey || event.metaKey)) { event.preventDefault(); control.blur(); }
+    });
+    control.addEventListener("blur", () => { if (control.isConnected) control.replaceWith(trigger); }, { once: true });
+  };
+  return trigger;
+}
+
+async function renderFunding() {
+  const { data, saved, updatedAt } = await loadFundingData();
+  const { copy } = data;
+  const save = async (changedFields = []) => {
+    try {
+      await persistFundingData(data, changedFields, updatedAt);
+      toast(isFundingPreview() ? "Saved in this browser" : "Saved to shared tracker");
+      await route();
+    } catch (err) {
+      toast(err.message || "Could not save tracker changes", "error");
+      await route();
+    }
+  };
+  const edit = (item, key, label, options = {}) => fundingEditor(item, key, label,
+    (value) => { item[key] = options.type === "number" ? Math.max(0, Number(value) || 0) : value; save([label]); }, options);
+  const editCopy = (key, label, options) => edit(copy, key, label, options);
+  const metricValue = (metric) => {
+    if (metric.manualValue != null) return Number(metric.manualValue) || 0;
+    if (metric.key === "live") return data.statuses.filter((s) => ["Awaiting reply", "In conversation", "Shortlisted"].includes(s.label)).reduce((sum, s) => sum + Number(s.count || 0), 0);
+    if (metric.key === "awarded") return data.statuses.filter((s) => s.label === "Awarded").reduce((sum, s) => sum + Number(s.count || 0), 0);
+    if (metric.key === "readiness") {
+      const all = data.readiness.flatMap((r) => r.checklist || []);
+      return all.length ? Math.round(all.filter((item) => item.done).length / all.length * 100) : 0;
+    }
+    if (metric.key === "followUps") {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const limit = new Date(today); limit.setDate(limit.getDate() + 7);
+      return data.followUps.filter((f) => { const d = new Date(`${f.date}T00:00:00`); return f.date && d >= today && d <= limit; }).length;
+    }
+    return metric.value;
+  };
+  const displayMetric = (metric, value) => metric.format === "currency" ? money(value) : metric.format === "percent" ? `${value}%` : String(value);
+  const metricCard = (metric) => h("div", { class: `funding-stat ${metric.tone}` },
+    edit(metric, "label", `${metric.label} label`),
+    fundingEditor({ manualValue: metricValue(metric) }, "manualValue", metric.label,
+      (value) => { metric.manualValue = Math.max(0, Number(value) || 0); save([metric.label]); },
+      { type: "number", format: (value) => displayMetric(metric, value) }));
+  const addRow = (rows, newRow) => { rows.push(newRow); save(["add row"]); };
+  const removeRow = (rows, row) => { rows.splice(rows.indexOf(row), 1); save(["remove row"]); };
+  const openFundingForm = (title, fields, onSubmit) => {
+    const controls = {};
+    const dialog = h("dialog", { class: "funding-dialog" });
+    const form = h("form", { class: "funding-dialog-form", onsubmit: (event) => {
+      event.preventDefault();
+      const values = Object.fromEntries(fields.map((field) => [field.key, field.type === "number" ? Math.max(0, Number(controls[field.key].value) || 0) : controls[field.key].value.trim()]));
+      dialog.close();
+      onSubmit(values);
+    } },
+      h("div", { class: "funding-dialog-head" }, h("h2", {}, title), h("button", { type: "button", class: "funding-dialog-close", "aria-label": "Close dialog", onclick: () => dialog.close() }, "×")),
+      h("div", { class: "funding-dialog-fields" }, ...fields.map((field) => {
+        const control = field.type === "select"
+          ? h("select", { name: field.key, "aria-label": field.label }, ...(field.options || []).map((option) => h("option", { value: option.value, selected: option.value === field.value }, option.label)))
+          : field.multiline
+            ? h("textarea", { name: field.key, rows: 3, "aria-label": field.label })
+            : h("input", { type: field.type || "text", name: field.key, min: field.type === "number" ? "0" : null, step: field.type === "number" ? "1" : null, value: field.value ?? "", "aria-label": field.label });
+        controls[field.key] = control;
+        if (field.onChange) control.addEventListener("change", () => field.onChange(control.value, controls));
+        return h("label", { class: "funding-dialog-field" }, h("span", {}, field.label), control);
+      })),
+      h("div", { class: "funding-dialog-actions" }, h("button", { type: "button", class: "btn secondary", onclick: () => dialog.close() }, "Cancel"), h("button", { type: "submit", class: "btn accent" }, "Add")));
+    dialog.append(form);
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+    fields.length && controls[fields[0].key].focus();
+  };
+  const importData = async (file) => {
+    try {
+      const parsed = JSON.parse(await file.text());
+      const imported = parsed.data ?? parsed;
+      const textField = (value) => typeof value === "string";
+      const numberField = (value) => Number.isFinite(Number(value)) && Number(value) >= 0;
+      const valid = imported && typeof imported === "object" && !Array.isArray(imported)
+        && ["metrics", "statuses", "readiness", "applications", "followUps", "programmes"].every((key) => Array.isArray(imported[key]))
+        && imported.copy && typeof imported.copy === "object" && !Array.isArray(imported.copy)
+        && Object.values(imported.copy).every(textField)
+        && imported.metrics.every((row) => row && textField(row.key) && textField(row.label) && textField(row.tone) && ["number", "currency", "percent"].includes(row.format) && numberField(row.value) && (row.manualValue == null || numberField(row.manualValue)))
+        && imported.statuses.every((row) => row && textField(row.label) && numberField(row.count))
+        && imported.readiness.every((row) => row && textField(row.area) && Array.isArray(row.checklist) && row.checklist.every((item) => item && textField(item.label) && typeof item.done === "boolean"))
+        && imported.applications.every((row) => row && [row.funder, row.opportunity, row.status, row.nextActionDate].every(textField) && numberField(row.requestedUsd))
+        && imported.followUps.every((row) => row && [row.date, row.funder, row.opportunity, row.status].every(textField))
+        && imported.programmes.every((row) => row && [row.date, row.name, row.window, row.fit].every(textField));
+      if (!valid) throw new Error("This file is not a valid funding tracker export.");
+      await persistFundingData(imported, ["import"], updatedAt);
+      toast("Tracker imported");
+      await route();
+    } catch (err) { toast(err.message || "Could not import tracker file", "error"); await route(); }
+  };
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), data }, null, 2)], { type: "application/json" });
+    const link = h("a", { href: URL.createObjectURL(blob), download: "tma-funding-tracker.json" });
+    link.click();
+    URL.revokeObjectURL(link.href);
+  };
+  const resetTracker = async () => {
+    if (!confirm("Reset all tracker data to its initial values? Current changes will be replaced.")) return;
+    try {
+      if (isFundingPreview()) localStorage.removeItem(FUNDING_PREVIEW_KEY);
+      else await api("/funding", { method: "DELETE" });
+      toast("Tracker reset to initial values");
+      await route();
+    } catch (err) { toast(err.message || "Could not restore tracker", "error"); await route(); }
+  };
+  const appCount = data.metrics.find((metric) => metric.key === "applications")?.value ?? 0;
+  const sentHeadline = data.metrics.find((metric) => metric.key === "sent")?.value ?? 0;
+  const statusTotal = data.statuses.reduce((sum, status) => sum + Number(status.count || 0), 0);
+  const sentStatus = data.statuses.find((status) => status.label === "Sent")?.count ?? 0;
+  const sourceMismatch = appCount !== statusTotal || sentHeadline !== sentStatus;
+  const saveSnapshot = async () => {
+    try {
+      await persistFundingData(data, ["save current data"], updatedAt);
+      toast(isFundingPreview() ? "Saved in this browser" : "Saved to shared tracker");
+      await route();
+    } catch (err) { toast(err.message || "Could not save tracker", "error"); }
+  };
+  const statusRows = data.statuses.map((row) => h("tr", {},
+    h("td", {}, edit(row, "label", "Status name")),
+    h("td", { class: "num" }, edit(row, "count", `${row.label} count`, { type: "number" })),
+    h("td", {}, isAdmin() ? h("button", { class: "btn link", onclick: () => removeRow(data.statuses, row), "aria-label": `Remove ${row.label} status` }, "Remove") : null)));
+  const statusCard = h("section", { class: "card flush" },
+    h("div", { class: "card-head" }, editCopy("statusTitle", "Status section title"), isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add status", [{ key: "label", label: "Status name" }, { key: "count", label: "Count", type: "number", value: 0 }], (row) => addRow(data.statuses, row)) }, "Add status") : null),
+    fundingTable([editCopy("statusName", "Status column label"), editCopy("statusCount", "Count column label"), ""], statusRows));
+  const fundingBarChart = (title, rows, maxValue, ticks, formatValue = (value) => String(value)) => {
+    const items = rows.map(({ label, value }) => {
+      const track = h("div", { class: "funding-chart-track", role: "meter", "aria-label": `${label}: ${formatValue(value)}`, "aria-valuemin": "0", "aria-valuemax": String(maxValue), "aria-valuenow": String(value) });
+      const bar = h("div", { class: "funding-chart-bar" });
+      bar.style.width = `${Math.max(0, Math.min(100, Number(value) / maxValue * 100))}%`;
+      track.append(bar);
+      return h("div", { class: "funding-chart-row" }, h("span", { class: "funding-chart-label" }, label), track, h("span", { class: "funding-chart-value" }, formatValue(value)));
+    });
+    return h("section", { class: "card funding-chart-card" }, h("h2", {}, title), h("div", { class: "funding-chart-rows" }, ...items),
+      h("div", { class: `funding-chart-axis ticks-${ticks.length}` }, ...ticks.map((tick) => h("span", {}, formatValue(tick)))));
+  };
+  const statusMax = Math.max(3, ...data.statuses.map((row) => Number(row.count) || 0));
+  const statusTicks = [...new Set([0, Math.ceil(statusMax / 3), Math.ceil(statusMax * 2 / 3), statusMax])];
+  const statusChart = fundingBarChart("Applications by status", data.statuses.map((row) => ({ label: row.label, value: Number(row.count) || 0 })), statusMax, statusTicks);
+
+  const applicationRows = data.applications.map((row) => h("tr", {},
+    h("td", {}, edit(row, "funder", "Funder / platform")),
+    h("td", {}, edit(row, "opportunity", "Opportunity", { multiline: true })),
+    h("td", { class: "num" }, edit(row, "requestedUsd", "Requested amount in USD", { type: "number", format: money })),
+    h("td", {}, edit(row, "status", "Application status")),
+    h("td", {}, edit(row, "nextActionDate", "Next action date", { type: "date", format: formatFundingDate })),
+    h("td", {}, isAdmin() ? h("button", { class: "btn link", onclick: () => removeRow(data.applications, row), "aria-label": `Remove ${row.funder || "application"}` }, "Remove") : null)));
+  const applicationsCard = h("section", { class: "card flush funding-wide" },
+    h("div", { class: "card-head" }, h("h2", {}, "Applications log"), isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add application", [{ key: "funder", label: "Funder / platform" }, { key: "opportunity", label: "Opportunity", multiline: true }, { key: "requestedUsd", label: "Requested amount (USD)", type: "number", value: 0 }, { key: "status", label: "Status" }, { key: "nextActionDate", label: "Next action date", type: "date" }], (row) => addRow(data.applications, row)) }, "Add application") : null),
+    data.applications.length ? fundingTable(["Funder / platform", "Opportunity", "Requested (USD)", "Status", "Next action", ""], applicationRows) : h("p", { class: "muted funding-empty" }, "No applications recorded yet. Add an application to begin tracking individual opportunities."));
+
+  const readinessRows = data.readiness.map((row) => {
+    const items = row.checklist || (row.checklist = []);
+    const doneCount = items.filter((item) => item.done).length;
+    const namedCount = items.filter((item) => item.label?.trim()).length;
+    const taskRows = items.map((item, index) => h("div", { class: "checklist-item" },
+      h("input", { type: "checkbox", checked: item.done, disabled: !isAdmin() || !item.label?.trim(), title: item.label?.trim() ? "Mark task complete" : "Add a task name before marking it complete", "aria-label": `${row.area} checklist item ${index + 1}`, onchange: (e) => { item.done = e.target.checked; save([`${row.area} checklist`]); } }),
+      edit(item, "label", `${row.area} checklist item ${index + 1}`, { multiline: true, emptyLabel: "Name this task", placeholder: "Enter task name" }),
+      isAdmin() ? h("button", { class: "btn link", onclick: () => removeRow(items, item), "aria-label": "Remove checklist item" }, "Remove") : null));
+    const checklist = h("details", { class: "checklist-detail" },
+      h("summary", {}, `${namedCount} of ${items.length} tasks named`), ...taskRows,
+      isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add checklist item", [{ key: "label", label: "Checklist item", multiline: true }], ({ label }) => addRow(items, { label, done: false })) }, "Add checklist item") : null);
+    return h("tr", {}, h("td", {}, edit(row, "area", "Readiness area")),
+      h("td", { class: "num" }, `${items.length ? Math.round(doneCount / items.length * 100) : 0}%`),
+      h("td", { class: "num" }, doneCount), h("td", { class: "num" }, items.length), h("td", {}, checklist),
+      h("td", {}, isAdmin() ? h("button", { class: "btn link", onclick: () => removeRow(data.readiness, row), "aria-label": `Remove ${row.area} readiness area` }, "Remove") : null));
+  });
+  const readinessCard = h("section", { class: "card flush" },
+    h("div", { class: "card-head" }, editCopy("readinessTitle", "Readiness section title"), isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add readiness area", [{ key: "area", label: "Area name" }], ({ area }) => addRow(data.readiness, { area, checklist: [] })) }, "Add area") : null),
+    h("p", { class: "funding-hint" }, "Name each task in an area, then mark it complete. Progress updates from completed tasks."),
+    fundingTable([editCopy("readinessArea", "Readiness area column"), editCopy("readinessScore", "Readiness score column"), editCopy("readinessDone", "Done column"), editCopy("readinessItems", "Items column"), editCopy("checklist", "Checklist column"), ""], readinessRows));
+  const readinessChart = fundingBarChart("TMA readiness by area", data.readiness.map((row) => {
+    const items = row.checklist || [];
+    return { label: row.area, value: items.length ? Math.round(items.filter((item) => item.done).length / items.length * 100) : 0 };
+  }), 100, [0, 25, 50, 75, 100], (value) => `${value}%`);
+
+  const followUpRows = data.followUps.map((row) => h("tr", {},
+    h("td", {}, edit(row, "date", "Follow-up date", { type: "date", format: formatFundingDate })),
+    h("td", {}, edit(row, "funder", "Funder / platform")), h("td", {}, edit(row, "opportunity", "Opportunity", { multiline: true })),
+    h("td", {}, edit(row, "status", "Application status")),
+    h("td", {}, isAdmin() ? h("button", { class: "btn link", onclick: () => removeRow(data.followUps, row), "aria-label": "Remove follow-up" }, "Remove") : null)));
+  const followUpOptions = [
+    ...data.applications.map((row, index) => ({ value: `application:${index}`, label: `Application · ${row.funder || "Unnamed funder"} — ${row.opportunity || "Unnamed opportunity"}`, row })),
+    ...data.followUps.map((row, index) => ({ value: `followup:${index}`, label: `Existing follow-up · ${row.funder || "Unnamed funder"} — ${row.opportunity || "Unnamed opportunity"}`, row })),
+  ];
+  const followUpSource = [{ value: "manual", label: "Enter a new funder or opportunity" }, ...followUpOptions];
+  const followUpsCard = h("section", { class: "card flush funding-wide" },
+    h("div", { class: "card-head" }, editCopy("followUpsTitle", "Follow-ups section title"), isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add follow-up", [
+      { key: "source", label: "Follow up on", type: "select", value: "manual", options: followUpSource, onChange: (value, controls) => {
+        const selected = followUpOptions.find((option) => option.value === value)?.row;
+        if (selected) {
+          controls.funder.value = selected.funder || "";
+          controls.opportunity.value = selected.opportunity || "";
+          controls.status.value = selected.status || "";
+        }
+      } },
+      { key: "date", label: "Next follow-up", type: "date" }, { key: "funder", label: "Funder / platform" },
+      { key: "opportunity", label: "Opportunity", multiline: true }, { key: "status", label: "Status" },
+    ], ({ source, ...row }) => addRow(data.followUps, row)) }, "Add follow-up") : null),
+    fundingTable([editCopy("followUpDate", "Follow-up date column"), editCopy("funder", "Funder column"), editCopy("opportunity", "Opportunity column"), editCopy("status", "Status column"), ""], followUpRows));
+
+  const programmeRows = data.programmes.map((row) => h("tr", {},
+    h("td", {}, edit(row, "date", "Programme check date", { type: "date", format: formatFundingDate })),
+    h("td", {}, edit(row, "name", "Programme name", { multiline: true })), h("td", {}, edit(row, "window", "Expected window", { multiline: true })),
+    h("td", {}, edit(row, "fit", "Programme fit")),
+    h("td", {}, isAdmin() ? h("button", { class: "btn link", onclick: () => removeRow(data.programmes, row), "aria-label": "Remove programme" }, "Remove") : null)));
+  const programmesCard = h("section", { class: "card flush funding-wide" },
+    h("div", { class: "card-head" }, editCopy("programmesTitle", "Programmes section title"), isAdmin() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add programme", [{ key: "date", label: "Check from", type: "date" }, { key: "name", label: "Programme", multiline: true }, { key: "window", label: "Expected window", multiline: true }, { key: "fit", label: "Fit" }], (row) => addRow(data.programmes, row)) }, "Add programme") : null),
+    fundingTable([editCopy("checkDate", "Programme date column"), editCopy("programme", "Programme column"), editCopy("expectedWindow", "Expected window column"), editCopy("fit", "Fit column"), ""], programmeRows));
+  const fileInput = h("input", { type: "file", accept: "application/json,.json", class: "funding-file-input", "aria-label": "Import tracker JSON", onchange: (e) => e.target.files?.[0] && importData(e.target.files[0]) });
+  const sections = [
+    { key: "overview", label: "Overview", content: [statusCard, readinessCard] },
+    { key: "applications", label: "Applications", content: [applicationsCard] },
+    { key: "followups", label: "Follow-ups", content: [followUpsCard] },
+    { key: "programmes", label: "Programmes", content: [programmesCard] },
+    { key: "charts", label: "Charts", content: [h("div", { class: "funding-chart-grid" }, statusChart, readinessChart)] },
+  ];
+  const panels = sections.map((section) => h("div", { class: `funding-panel${section.key === "overview" ? " funding-overview" : ""}`, hidden: section.key !== "overview" }, ...section.content));
+  const sectionTabs = h("nav", { class: "funding-tabs", "aria-label": "Funding sections" }, ...sections.map((section, index) => {
+    const button = h("button", { type: "button", class: `funding-tab${index === 0 ? " active" : ""}`, "aria-pressed": index === 0, onclick: () => {
+      panels.forEach((panel, panelIndex) => { panel.hidden = panelIndex !== index; });
+      sectionTabs.querySelectorAll(".funding-tab").forEach((tab, tabIndex) => { tab.classList.toggle("active", tabIndex === index); tab.setAttribute("aria-pressed", String(tabIndex === index)); });
+    } }, section.label);
+    return button;
+  }));
+  const sectionPanels = h("div", { class: "funding-panels" }, ...panels);
+  const dataTools = isAdmin() ? h("details", { class: "funding-tools" },
+    h("summary", {}, "Data tools"),
+    h("div", { class: "funding-tools-menu" },
+      h("label", { class: "btn secondary funding-import" }, "Import data", fileInput),
+      h("button", { class: "btn secondary", onclick: exportData }, "Export data"),
+      h("button", { class: "btn link", onclick: resetTracker }, "Reset tracker"))) : null;
+  return [
+    pageHead("Funding", editCopy("title", "Dashboard title"), isAdmin() ? h("button", { class: "btn accent", onclick: saveSnapshot, disabled: saved }, saved ? "Saved" : "Save current data") : null, dataTools),
+    h("p", { class: "funding-updated-note" }, editCopy("updatedNote", "Dashboard update note", { multiline: true })),
+    sourceMismatch ? h("p", { class: "funding-data-note" }, `Applications logged: ${appCount}; status total: ${statusTotal}. Sent total: ${sentHeadline}; Sent status count: ${sentStatus}.`) : null,
+    updatedAt ? h("p", { class: "muted small" }, `Last saved ${new Date(updatedAt).toLocaleString("en-GB")}`) : null,
+    h("div", { class: "funding-stats" }, ...data.metrics.map(metricCard)),
+    sectionTabs,
+    sectionPanels,
+  ];
+}
 
 function shell(content) {
   const current = location.hash.split("?")[0].replace(/\/\d+$/, "") || "#/overview";
@@ -561,6 +906,8 @@ function describeAudit(r) {
     case "export": return `${plural(d.rows ?? 0, "row")}${d.query ? `, filter ${decodeURIComponent(d.query.replace(/^\?/, "").replace(/\+/g, " ")) || "none"}` : ""}`;
     case "create_user": return `${d.email} as ${d.role}`;
     case "update_user": return [r.target_name ?? `user #${d.userId}`, d.role && `role → ${d.role}`, d.active === true && "reactivated", d.active === false && "deactivated", d.passwordReset && "password reset"].filter(Boolean).join(", ");
+    case "update_funding_tracker": return d.fields?.length ? `edited ${d.fields.join(", ")}` : "funding dashboard saved";
+    case "reset_funding_tracker": return "reset tracker to initial values";
     default: return Object.keys(d).length ? JSON.stringify(d) : "";
   }
 }
@@ -648,6 +995,7 @@ async function route() {
     const lead = path.match(/^\/leads\/(\d+)$/);
     if (lead) render = () => renderLead(lead[1]);
     else if (path === "/leads") render = () => renderLeads(params);
+    else if (path === "/funding") render = renderFunding;
     else if (path === "/users" && isAdmin()) render = renderUsers;
     else if (path === "/audit" && isAdmin()) render = () => renderAudit(params);
     else if (path === "/account") render = renderAccount;
@@ -670,6 +1018,14 @@ async function route() {
 }
 
 async function boot() {
+  const localPreview = ["localhost", "127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).get("preview") === "1";
+  if (localPreview) {
+    state.user = { name: "Local preview", role: "admin" };
+    state.meta = { statuses: [], roles: [] };
+    if (!location.hash) location.hash = "#/funding";
+    await route();
+    return;
+  }
   try {
     state.user ??= await api("/me");
     state.meta = await api("/meta");
