@@ -511,6 +511,7 @@ async function renderFunding() {
   const applicationsMetric = data.metrics.find((metric) => metric.key === "applications");
   const sentMetric = data.metrics.find((metric) => metric.key === "sent");
   const appCount = applicationsMetric ? metricValue(applicationsMetric) : 0;
+  const unlistedApplicationCount = Math.max(0, Number(appCount) - data.applications.length);
   const sentHeadline = sentMetric ? metricValue(sentMetric) : 0;
   const statusTotal = data.statuses.reduce((sum, status) => sum + Number(status.count || 0), 0);
   const sentStatus = data.statuses.find((status) => status.label === "Sent")?.count ?? 0;
@@ -554,6 +555,7 @@ async function renderFunding() {
     h("td", {}, canEditFunding() ? h("button", { class: "btn link", onclick: () => removeApplication(row), "aria-label": `Remove ${row.funder || "application"}` }, "Remove") : null)));
   const applicationsCard = h("section", { class: "card flush funding-wide" },
     h("div", { class: "card-head" }, h("h2", {}, "Applications log"), canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add application", [{ key: "funder", label: "Funder / platform", required: true }, { key: "opportunity", label: "Opportunity", multiline: true, required: true }, { key: "requestedUsd", label: "Requested amount (USD)", type: "number", value: 0 }, { key: "status", label: "Status", type: "select", value: applicationStatusOptions[0]?.value ?? "", options: applicationStatusOptions, required: true }, { key: "submittedDate", label: "Submitted date", type: "date" }, { key: "nextActionDate", label: "Next action date", type: "date" }], addApplication) }, "Add application") : null),
+    unlistedApplicationCount ? h("p", { class: "funding-data-note" }, `${unlistedApplicationCount} applications are included in the dashboard total but don’t have individual entries in this log yet.`) : null,
     data.applications.length ? fundingTable(["Funder / platform", "Opportunity", "Requested (USD)", "Status", "Submitted", "Next action", ""], applicationRows) : h("p", { class: "muted funding-empty" }, "No applications recorded yet. Add an application to begin tracking individual opportunities."));
 
   const readinessRows = data.readiness.map((row) => {
