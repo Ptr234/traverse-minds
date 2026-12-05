@@ -298,6 +298,9 @@ async function renderFunding() {
     if (key === "status") changeApplicationStatus(application, value);
     else {
       application[key] = value;
+      if (application.detailsPending && ["funder", "opportunity"].includes(key)
+        && !application.funder.startsWith("Application details pending ")
+        && application.opportunity !== "Funder and opportunity details pending") delete application.detailsPending;
       if (["funder", "opportunity"].includes(key) && application.id) {
         data.followUps.filter((row) => row.applicationId === application.id).forEach((row) => { row[key] = value; });
       }
@@ -512,6 +515,7 @@ async function renderFunding() {
   const sentMetric = data.metrics.find((metric) => metric.key === "sent");
   const appCount = applicationsMetric ? metricValue(applicationsMetric) : 0;
   const unlistedApplicationCount = Math.max(0, Number(appCount) - data.applications.length);
+  const pendingApplicationDetails = data.applications.filter((application) => application.detailsPending).length;
   const sentHeadline = sentMetric ? metricValue(sentMetric) : 0;
   const statusTotal = data.statuses.reduce((sum, status) => sum + Number(status.count || 0), 0);
   const sentStatus = data.statuses.find((status) => status.label === "Sent")?.count ?? 0;
@@ -555,7 +559,8 @@ async function renderFunding() {
     h("td", {}, canEditFunding() ? h("button", { class: "btn link", onclick: () => removeApplication(row), "aria-label": `Remove ${row.funder || "application"}` }, "Remove") : null)));
   const applicationsCard = h("section", { class: "card flush funding-wide" },
     h("div", { class: "card-head" }, h("h2", {}, "Applications log"), canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add application", [{ key: "funder", label: "Funder / platform", required: true }, { key: "opportunity", label: "Opportunity", multiline: true, required: true }, { key: "requestedUsd", label: "Requested amount (USD)", type: "number", value: 0 }, { key: "status", label: "Status", type: "select", value: applicationStatusOptions[0]?.value ?? "", options: applicationStatusOptions, required: true }, { key: "submittedDate", label: "Submitted date", type: "date" }, { key: "nextActionDate", label: "Next action date", type: "date" }], addApplication) }, "Add application") : null),
-    unlistedApplicationCount ? h("p", { class: "funding-data-note" }, `${unlistedApplicationCount} applications are included in the dashboard total but don’t have individual entries in this log yet.`) : null,
+    pendingApplicationDetails ? h("p", { class: "funding-data-note" }, `${pendingApplicationDetails} rows are placeholders from the original summary. Replace their funder and opportunity details when available.`)
+      : unlistedApplicationCount ? h("p", { class: "funding-data-note" }, `${unlistedApplicationCount} applications are included in the dashboard total but don’t have individual entries in this log yet.`) : null,
     data.applications.length ? fundingTable(["Funder / platform", "Opportunity", "Requested (USD)", "Status", "Submitted", "Next action", ""], applicationRows) : h("p", { class: "muted funding-empty" }, "No applications recorded yet. Add an application to begin tracking individual opportunities."));
 
   const readinessRows = data.readiness.map((row) => {
@@ -664,6 +669,7 @@ async function renderFunding() {
     programmesLater.length ? h("details", { class: "later-rows" }, h("summary", {}, `Later programmes (${programmesLater.length})`), programmeTable(programmesLater)) : null);
   const funderGroups = new Map();
   data.applications.forEach((application) => {
+    if (application.detailsPending) return;
     const name = application.funder.trim();
     const key = name.toLocaleLowerCase();
     if (!funderGroups.has(key)) funderGroups.set(key, { name, count: 0, statuses: new Set(), submitted: [] });
