@@ -66,7 +66,7 @@ Redeploy the site after saving. Submit the contact form once and check it appear
 - **Users / Audit log** (admins). The audit log is paged and filterable by action.
 - **Funding tracker:** dashboard values, application records, readiness checklists, follow-ups and programmes are shared across staff accounts in Postgres. Admins can import/export tracker data, reset the tracker and review changes in the audit log. The dashboard starts with the provided summary figures; individual application records and checklist task names start empty until staff enter them.
 
-Roles: **viewer** can see and update leads; **admin** can also export, delete, manage users and see the audit log.
+Roles: **viewer** can see and update leads and the funding tracker, including adding and removing tracker records. **Admin** can also export tracker data, reset the tracker, delete lead data, manage users and see the audit log.
 
 ## Security notes
 

@@ -315,7 +315,6 @@ async function getFundingTracker() {
 }
 
 async function saveFundingTracker(req, user) {
-  requireAdmin(user);
   const body = await readJson(req);
   const data = body.data;
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new HttpError(400, "Tracker data must be an object");
@@ -326,14 +325,18 @@ async function saveFundingTracker(req, user) {
     throw new HttpError(400, "Tracker sections must be arrays and dashboard labels must be an object");
   }
   const isText = (value) => typeof value === "string";
+  const isRequiredText = (value) => isText(value) && value.trim().length > 0;
   const isCount = (value) => Number.isFinite(Number(value)) && Number(value) >= 0;
+  const applicationIds = data.applications.map((row) => row?.id).filter(Boolean);
+  const uniqueApplicationIds = new Set(applicationIds);
   const valid = Object.values(data.copy).every(isText)
     && data.metrics.every((row) => row && isText(row.key) && isText(row.label) && isText(row.tone) && ["number", "currency", "percent"].includes(row.format) && isCount(row.value) && (row.manualValue == null || isCount(row.manualValue)))
-    && data.statuses.every((row) => row && isText(row.label) && isCount(row.count))
-    && data.readiness.every((row) => row && isText(row.area) && Array.isArray(row.checklist) && row.checklist.every((item) => item && isText(item.label) && typeof item.done === "boolean"))
-    && data.applications.every((row) => row && [row.funder, row.opportunity, row.status, row.nextActionDate].every(isText) && isCount(row.requestedUsd))
-    && data.followUps.every((row) => row && [row.date, row.funder, row.opportunity, row.status].every(isText))
-    && data.programmes.every((row) => row && [row.date, row.name, row.window, row.fit].every(isText));
+    && data.statuses.every((row) => row && isRequiredText(row.label) && isCount(row.count))
+    && data.readiness.every((row) => row && isRequiredText(row.area) && Array.isArray(row.checklist) && row.checklist.every((item) => item && isText(item.label) && typeof item.done === "boolean"))
+    && data.applications.every((row) => row && isRequiredText(row.funder) && isRequiredText(row.opportunity) && isRequiredText(row.status) && isText(row.nextActionDate) && (row.submittedDate == null || (isText(row.submittedDate) && (!row.submittedDate || /^\d{4}-\d{2}-\d{2}$/.test(row.submittedDate)))) && isCount(row.requestedUsd) && (row.id == null || isRequiredText(row.id)))
+    && uniqueApplicationIds.size === applicationIds.length
+    && data.followUps.every((row) => row && isRequiredText(row.date) && isRequiredText(row.funder) && isRequiredText(row.opportunity) && isRequiredText(row.status) && (row.applicationId == null || isText(row.applicationId)) && (!row.applicationId || uniqueApplicationIds.has(row.applicationId)))
+    && data.programmes.every((row) => row && isRequiredText(row.date) && isRequiredText(row.name) && isText(row.window) && isText(row.fit));
   if (!valid) throw new HttpError(400, "Funding tracker rows contain invalid values");
   if (data.metrics.length > 30 || data.statuses.length > 50 || data.readiness.length > 50 || data.applications.length > 100 || data.followUps.length > 100 || data.programmes.length > 100) {
     throw new HttpError(400, "Tracker has too many rows");
@@ -346,7 +349,7 @@ async function saveFundingTracker(req, user) {
     await tx`SELECT pg_advisory_xact_lock(731904216)`;
     const [current] = await tx`SELECT updated_at FROM funding_tracker WHERE id = 1 FOR UPDATE`;
     if ((expectedUpdatedAt == null && current) || (expectedUpdatedAt != null && (!current || current.updated_at.getTime() !== expectedUpdatedAt))) {
-      throw new HttpError(409, "Another admin updated the funding tracker. Reload to get the latest version before saving.");
+      throw new HttpError(409, "Another team member updated the funding tracker. Reload to get the latest version before saving.");
     }
     const [row] = await tx`
       INSERT INTO funding_tracker (id, data, updated_by)
