@@ -688,9 +688,13 @@ async function renderFunding() {
     { key: "programmes", label: "Programmes", content: [programmesCard] },
     { key: "charts", label: "Charts", content: [h("div", { class: "funding-chart-grid" }, statusChart, readinessChart)] },
   ];
-  const panels = sections.map((section) => h("div", { class: `funding-panel${section.key === "overview" ? " funding-overview" : ""}`, hidden: section.key !== "overview" }, ...section.content));
+  const requestedSection = new URLSearchParams(location.hash.split("?")[1] ?? "").get("section");
+  const initialSectionIndex = Math.max(0, sections.findIndex((section) => section.key === requestedSection));
+  const panels = sections.map((section, index) => h("div", { class: `funding-panel${section.key === "overview" ? " funding-overview" : ""}`, hidden: index !== initialSectionIndex }, ...section.content));
   const sectionTabs = h("nav", { class: "funding-tabs", "aria-label": "Funding sections" }, ...sections.map((section, index) => {
-    const button = h("button", { type: "button", class: `funding-tab${index === 0 ? " active" : ""}`, "aria-pressed": index === 0, onclick: () => {
+    const button = h("button", { type: "button", class: `funding-tab${index === initialSectionIndex ? " active" : ""}`, "aria-pressed": index === initialSectionIndex, onclick: () => {
+      const nextHash = section.key === "overview" ? "#/funding" : `#/funding?section=${encodeURIComponent(section.key)}`;
+      history.replaceState(history.state, "", nextHash);
       panels.forEach((panel, panelIndex) => { panel.hidden = panelIndex !== index; });
       sectionTabs.querySelectorAll(".funding-tab").forEach((tab, tabIndex) => { tab.classList.toggle("active", tabIndex === index); tab.setAttribute("aria-pressed", String(tabIndex === index)); });
     } }, section.label);
