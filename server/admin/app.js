@@ -693,7 +693,7 @@ async function renderFunding() {
     h("td", { class: "num" }, String(group.count)),
     h("td", {}, [...group.statuses].sort().join(", ") || "—"),
     h("td", {}, group.submitted.length ? formatFundingDate(group.submitted.sort().at(-1)) : "—")));
-  const fundersCard = h("section", { class: "card flush funding-wide" },
+  const fundersCard = h("section", { class: "card flush funding-wide funders-card" },
     h("div", { class: "card-head" }, h("h2", {}, "Funders"), h("span", { class: "muted" }, `${funderGroups.size} funders`)),
     funderRows.length ? fundingTable(["Funder / platform", "Opportunities", "Pipeline status", "Latest submission"], funderRows)
       : h("p", { class: "muted funding-empty" }, "Funders will appear here as you add them to the applications log. Add targeted funders there with a Drafting status."));
