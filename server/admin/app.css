@@ -245,6 +245,8 @@ dl.fields dd { white-space: pre-wrap; word-break: break-word; color: var(--ink);
 
 /* Funding workspace: Traverse Minds blue, black, red and orange palette */
 .main:has(.funding-tabs) {
+  --funding-display: Georgia, "Times New Roman", serif;
+  --funding-body: "Segoe UI", system-ui, -apple-system, sans-serif;
   --funding-blue: #17568a;
   --funding-blue-deep: #123d63;
   --funding-black: #171b22;
@@ -252,14 +254,21 @@ dl.fields dd { white-space: pre-wrap; word-break: break-word; color: var(--ink);
   --funding-orange: #ed6b2d;
   --accent: var(--funding-orange);
   --accent-soft: rgba(237, 107, 45, .12);
+  font-family: var(--funding-body);
   padding-top: 36px;
   background: linear-gradient(180deg, #f4f7fa 0, var(--bg) 260px);
 }
 .main:has(.funding-tabs) { --funding-text: #172b40; --funding-muted: #40566c; --funding-faint: #53687c; }
 .main:has(.funding-tabs) > .page-head { margin-bottom: 28px; }
-.main:has(.funding-tabs) .page-head h1 { color: var(--funding-black); letter-spacing: -.7px; }
+.main:has(.funding-tabs) .page-head h1 { color: var(--funding-black); font-family: var(--funding-display); font-size: clamp(30px, 3vw, 38px); font-weight: 700; letter-spacing: -.035em; line-height: 1.12; }
 .main:has(.funding-tabs) .eyebrow { color: #174f7d; }
-.main:has(.funding-tabs) h2 { color: #173b5c; }
+.main:has(.funding-tabs) h2 { color: #173b5c; font-family: var(--funding-display); font-weight: 700; letter-spacing: -.02em; }
+.main:has(.funding-tabs) .card-head h2, .main:has(.funding-tabs) .funding-chart-card h2 { font-size: 18px; line-height: 1.25; }
+.main:has(.funding-tabs) .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+.main:has(.funding-tabs) .funding-updated-note, .main:has(.funding-tabs) .funding-hint { font-size: 13px; line-height: 1.6; }
+.main:has(.funding-tabs) .funding-panel td, .main:has(.funding-tabs) .funding-grid td { font-size: 14px; line-height: 1.55; }
+.main:has(.funding-tabs) :is(.funding-chart-value, .funding-stat .funding-value:nth-child(2), td.num) { font-variant-numeric: tabular-nums lining-nums; }
+.main:has(.funding-tabs) th { font-family: var(--funding-body); font-size: 10px; font-weight: 700; letter-spacing: .09em; }
 .main:has(.funding-tabs) :is(p, td, .funding-readonly, .funding-value) { color: var(--funding-text); }
 .main:has(.funding-tabs) :is(.muted, .funding-hint, .funding-updated-note, .funding-empty, .funding-chart-value) { color: var(--funding-muted); }
 .main:has(.funding-tabs) :is(.checklist-detail summary, .funding-chart-axis, .funding-chart-axis span) { color: var(--funding-muted); }
