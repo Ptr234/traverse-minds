@@ -314,6 +314,8 @@ dl.fields dd { white-space: pre-wrap; word-break: break-word; color: var(--ink);
 .main:has(.funding-tabs) .funding-grid th .funding-value:hover { color: #fff; background: rgba(255, 255, 255, .12); text-decoration: underline; text-underline-offset: 3px; }
 .funding-panel td, .funding-grid td { padding: 10px 14px; }
 .funders-card th:nth-child(2), .funders-card td:nth-child(2) { text-align: center; }
+.readiness-card th:nth-child(2), .readiness-card th:nth-child(3), .readiness-card th:nth-child(4),
+.readiness-card td:nth-child(2), .readiness-card td:nth-child(3), .readiness-card td:nth-child(4) { text-align: center; }
 .funding-panel tbody tr:hover, .funding-grid tbody tr:hover { background: #edf4f9; }
 .funding-panel tbody tr:hover td:first-child, .funding-grid tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--funding-orange); }
 .funding-wide table { min-width: 980px; }

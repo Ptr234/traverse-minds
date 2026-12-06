@@ -583,7 +583,7 @@ async function renderFunding() {
       h("td", { class: "num" }, doneCount), h("td", { class: "num" }, items.length), h("td", {}, checklist),
       h("td", {}, canEditFunding() ? h("button", { class: "btn link", onclick: () => removeReadinessArea(row), "aria-label": `Remove ${row.area} readiness area` }, "Remove") : null));
   });
-  const readinessCard = h("section", { class: "card flush" },
+  const readinessCard = h("section", { class: "card flush readiness-card" },
     h("div", { class: "card-head" }, editCopy("readinessTitle", "Readiness section title"), canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add readiness area", [{ key: "area", label: "Area name", required: true }], ({ area }) => addRow(data.readiness, { area, checklist: [] })) }, "Add area") : null),
     h("p", { class: "funding-hint" }, "Name each task in an area, then mark it complete. Progress updates from completed tasks."),
     fundingTable([editCopy("readinessArea", "Readiness area column"), editCopy("readinessScore", "Readiness score column"), editCopy("readinessDone", "Done column"), editCopy("readinessItems", "Items column"), editCopy("checklist", "Checklist column"), ""], readinessRows));
