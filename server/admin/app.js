@@ -208,6 +208,13 @@ function formatFundingDate(iso) {
   const date = new Date(`${iso}T12:00:00`);
   return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
+function whatsappPhone(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("256") && digits.length === 12) return digits;
+  if (digits.startsWith("0") && digits.length === 10) return `256${digits.slice(1)}`;
+  if (digits.startsWith("7") && digits.length === 9) return `256${digits}`;
+  return digits.length >= 8 && digits.length <= 15 ? digits : "";
+}
 
 function fundingEditor(item, key, label, onSave, { type = "text", multiline = false, format, emptyLabel = "Add value", placeholder = emptyLabel, options: choices = [] } = {}) {
   const original = item[key] ?? "";
@@ -488,7 +495,7 @@ async function renderFunding() {
         && imported.statuses.every((row) => row && textField(row.label) && numberField(row.count))
         && imported.readiness.every((row) => row && textField(row.area) && Array.isArray(row.checklist) && row.checklist.every((item) => item && textField(item.label) && typeof item.done === "boolean"))
         && imported.applications.every((row) => row && [row.funder, row.opportunity, row.status, row.nextActionDate].every(textField) && (row.submittedDate == null || textField(row.submittedDate)) && numberField(row.requestedUsd) && (row.id == null || textField(row.id)))
-        && imported.followUps.every((row) => row && [row.date, row.funder, row.opportunity, row.status].every(textField) && (!row.applicationId || (textField(row.applicationId) && imported.applications.some((application) => application.id === row.applicationId))))
+        && imported.followUps.every((row) => row && [row.date, row.funder, row.opportunity, row.status].every(textField) && (row.contactName == null || textField(row.contactName)) && (row.phone == null || textField(row.phone)) && (!row.applicationId || (textField(row.applicationId) && imported.applications.some((application) => application.id === row.applicationId))))
         && imported.programmes.every((row) => row && [row.date, row.name, row.window, row.fit].every(textField));
       if (!valid) throw new Error("This file is not a valid funding tracker export.");
       await persistFundingData(imported, ["import"], updatedAt);
@@ -517,9 +524,6 @@ async function renderFunding() {
   const unlistedApplicationCount = Math.max(0, Number(appCount) - data.applications.length);
   const pendingApplicationDetails = data.applications.filter((application) => application.detailsPending).length;
   const sentHeadline = sentMetric ? metricValue(sentMetric) : 0;
-  const statusTotal = data.statuses.reduce((sum, status) => sum + Number(status.count || 0), 0);
-  const sentStatus = data.statuses.find((status) => status.label === "Sent")?.count ?? 0;
-  const sourceMismatch = appCount !== statusTotal || sentHeadline !== sentStatus;
   const saveSnapshot = async () => {
     try {
       await persistFundingData(data, ["save current data"], updatedAt);
@@ -600,7 +604,7 @@ async function renderFunding() {
   }).map(({ row }) => row);
   const followUpTable = (rows) => fundingTable([
     editCopy("followUpDate", "Follow-up date column"), editCopy("funder", "Funder column"),
-    editCopy("opportunity", "Opportunity column"), editCopy("status", "Status column"), "Linked application", "",
+    editCopy("opportunity", "Opportunity column"), editCopy("status", "Status column"), "Contact", "WhatsApp number", "Linked application", "",
   ], rows.map((row) => {
     const linkedApp = () => fundingEditor({ applicationId: row.applicationId || "" }, "applicationId", "Linked application", (id) => {
       const application = data.applications.find((item) => item.id === id);
@@ -619,6 +623,11 @@ async function renderFunding() {
       h("td", {}, editFollowUp(row, "date", "Follow-up date", { type: "date", format: formatFundingDate })),
       h("td", {}, editFollowUp(row, "funder", "Funder / platform")), h("td", {}, editFollowUp(row, "opportunity", "Opportunity", { multiline: true })),
       h("td", {}, editFollowUp(row, "status", "Follow-up status", { type: "select", options: applicationStatusOptions })),
+      h("td", {}, editFollowUp(row, "contactName", "Contact name", { emptyLabel: "Add contact" })),
+      h("td", {}, editFollowUp(row, "phone", "WhatsApp number", { emptyLabel: "Add number" }), row.phone ? h("a", {
+        class: "btn secondary small", href: `https://wa.me/${whatsappPhone(row.phone)}?text=${encodeURIComponent(`Hello${row.contactName ? ` ${row.contactName}` : ""}, this is Traverse Minds Africa. A reminder about our follow-up with ${row.funder} on ${formatFundingDate(row.date)} regarding ${row.opportunity}. We look forward to speaking with you.`)}`,
+        target: "_blank", rel: "noopener noreferrer", onclick: (event) => { if (!whatsappPhone(row.phone)) { event.preventDefault(); toast("Enter a valid WhatsApp number first.", "error"); } },
+      }, "Send reminder") : null),
       h("td", {}, linkedApp()),
       h("td", {}, canEditFunding() ? h("button", { class: "btn link", onclick: () => removeFollowUp(row), "aria-label": "Remove follow-up" }, "Remove") : null));
   }));
@@ -650,6 +659,7 @@ async function renderFunding() {
       } },
       { key: "date", label: "Next follow-up", type: "date", required: true }, { key: "funder", label: "Funder / platform", required: true, focus: true },
       { key: "opportunity", label: "Opportunity", multiline: true, required: true }, { key: "status", label: "Status", type: "select", value: applicationStatusOptions[0]?.value ?? "", options: applicationStatusOptions, required: true },
+      { key: "contactName", label: "Contact name (optional)" }, { key: "phone", label: "WhatsApp number (optional)", type: "tel", placeholder: "+256 7xx xxx xxx" },
       { key: "applicationId", type: "hidden", value: "" },
     ], ({ source, ...row }) => addFollowUp(row)) }, "Add follow-up") : null),
     followUpTable(followUpsNext),
@@ -718,7 +728,6 @@ async function renderFunding() {
   return [
     pageHead("Funding", editCopy("title", "Dashboard title"), isAdmin() ? h("button", { class: "btn accent", onclick: saveSnapshot, disabled: saved }, saved ? "Saved" : "Save current data") : null, dataTools),
     h("p", { class: "funding-updated-note" }, editCopy("updatedNote", "Dashboard update note", { multiline: true })),
-    sourceMismatch ? h("p", { class: "funding-data-note" }, `Applications logged: ${appCount}; status total: ${statusTotal}. Sent total: ${sentHeadline}; Sent status count: ${sentStatus}.`) : null,
     updatedAt ? h("p", { class: "muted small" }, `Last saved ${new Date(updatedAt).toLocaleString("en-GB")}`) : null,
     h("div", { class: "funding-stats" }, ...data.metrics.map(metricCard)),
     sectionTabs,
