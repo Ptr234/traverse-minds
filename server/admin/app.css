@@ -322,7 +322,17 @@ dl.fields dd { white-space: pre-wrap; word-break: break-word; color: var(--ink);
 .main:has(.funding-tabs) .funding-panel th .funding-value:hover,
 .main:has(.funding-tabs) .funding-grid th .funding-value:hover { color: #fff; background: rgba(255, 255, 255, .12); text-decoration: underline; text-underline-offset: 3px; }
 .funding-panel td, .funding-grid td { padding: 10px 14px; }
-.funders-card th:nth-child(2), .funders-card td:nth-child(2) { text-align: center; }
+.funders-card table { table-layout: fixed; }
+.funders-card th, .funders-card td { vertical-align: middle; }
+.funders-card th:nth-child(1), .funders-card td:nth-child(1) { width: 25%; text-align: left; }
+.funders-card th:nth-child(2), .funders-card td:nth-child(2) { width: 28%; text-align: center; }
+.funders-card th:nth-child(3), .funders-card td:nth-child(3) { width: 13%; text-align: center; }
+.funders-card th:nth-child(4), .funders-card td:nth-child(4) { width: 20%; text-align: center; }
+.funders-card th:nth-child(5), .funders-card td:nth-child(5) { width: 14%; text-align: center; }
+.funders-card .tracker-contact-links { align-items: center; gap: 3px; }
+.funders-card .tracker-contact-links a { max-width: 100%; overflow-wrap: anywhere; }
+.funders-card .tracker-contact-links .funding-value { width: 100%; text-align: center; }
+.funders-card td:nth-child(4) { overflow-wrap: anywhere; }
 .readiness-card th:nth-child(2), .readiness-card th:nth-child(3), .readiness-card th:nth-child(4),
 .readiness-card td:nth-child(2), .readiness-card td:nth-child(3), .readiness-card td:nth-child(4) { text-align: center; }
 .funding-panel tbody tr:hover, .funding-grid tbody tr:hover { background: #edf4f9; }
