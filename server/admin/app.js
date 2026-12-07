@@ -186,6 +186,7 @@ async function loadFundingData() {
     try {
       const data = raw ? JSON.parse(raw) : structuredClone(INITIAL_FUNDING_DATA);
       data.applications ??= [];
+      data.summaries ??= [];
       return { data, saved: Boolean(raw) };
     }
     catch { return { data: structuredClone(INITIAL_FUNDING_DATA), saved: false }; }
@@ -193,6 +194,7 @@ async function loadFundingData() {
   const result = await api("/funding");
   const data = result.data ?? structuredClone(INITIAL_FUNDING_DATA);
   data.applications ??= [];
+  data.summaries ??= [];
   return { data, saved: Boolean(result.data), updatedAt: result.updatedAt };
 }
 
@@ -393,6 +395,11 @@ async function renderFunding() {
     if (dueWithinWeek(row.date)) adjustMetric("followUps", 1);
     save(["add follow-up", "linked application", "follow-up KPI"]);
   };
+  const addSummary = (row) => {
+    data.summaries ??= [];
+    data.summaries.push(row);
+    save(["add engagement summary"]);
+  };
   const removeFollowUp = (row) => {
     data.followUps.splice(data.followUps.indexOf(row), 1);
     if (dueWithinWeek(row.date)) adjustMetric("followUps", -1);
@@ -491,6 +498,7 @@ async function renderFunding() {
       const valid = imported && typeof imported === "object" && !Array.isArray(imported)
         && ["metrics", "statuses", "readiness", "applications", "followUps", "programmes"].every((key) => Array.isArray(imported[key]))
         && imported.copy && typeof imported.copy === "object" && !Array.isArray(imported.copy)
+        && (imported.summaries == null || (Array.isArray(imported.summaries) && imported.summaries.every((row) => row && [row.organization, row.contactName, row.category, row.summary, row.nextStep].every(textField) && (row.date == null || textField(row.date)))))
         && Object.values(imported.copy).every(textField)
         && imported.metrics.every((row) => row && textField(row.key) && textField(row.label) && textField(row.tone) && ["number", "currency", "percent"].includes(row.format) && numberField(row.value) && (row.manualValue == null || numberField(row.manualValue)))
         && imported.statuses.every((row) => row && textField(row.label) && numberField(row.count))
@@ -701,12 +709,30 @@ async function renderFunding() {
     h("div", { class: "card-head" }, h("h2", {}, "Funders"), h("span", { class: "muted" }, `${funderGroups.size} funders`)),
     funderRows.length ? fundingTable(["Funder / platform", "Opportunities", "Pipeline status", "Latest submission"], funderRows)
       : h("p", { class: "muted funding-empty" }, "Funders will appear here as you add them to the applications log. Add targeted funders there with a Drafting status."));
+  data.summaries ??= [];
+  const summaryCategories = ["Meeting brief", "Contact update", "Application opportunity", "Meeting request", "Other"];
+  const summariesCard = h("section", { class: "card flush funding-wide summaries-card" },
+    h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "Engagement summaries"), h("p", { class: "funding-hint" }, "Meeting briefs, contact updates, and opportunity notes with their next actions.")),
+      canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add summary", [
+        { key: "date", label: "Date", type: "date" }, { key: "organization", label: "Funder / organization", required: true, focus: true },
+        { key: "contactName", label: "Contact" }, { key: "category", label: "Summary type", type: "select", value: summaryCategories[0], options: summaryCategories.map((value) => ({ value, label: value })) },
+        { key: "summary", label: "Summary", multiline: true, required: true }, { key: "nextStep", label: "Next step", multiline: true },
+      ], addSummary) }, "Add summary") : null),
+    data.summaries.length ? fundingTable(["Date", "Funder / organization", "Contact", "Type", "Summary", "Next step", ""], data.summaries.map((row) => h("tr", {},
+      h("td", {}, edit(row, "date", "Summary date", { type: "date", format: formatFundingDate, emptyLabel: "Add date" })),
+      h("td", {}, edit(row, "organization", "Funder or organization")), h("td", {}, edit(row, "contactName", "Contact", { emptyLabel: "Add contact" })),
+      h("td", {}, edit(row, "category", "Summary type", { type: "select", options: summaryCategories.map((value) => ({ value, label: value })) })),
+      h("td", {}, edit(row, "summary", "Summary", { multiline: true, emptyLabel: "Add summary" })),
+      h("td", {}, edit(row, "nextStep", "Next step", { multiline: true, emptyLabel: "Add next step" })),
+      h("td", {}, canEditFunding() ? h("button", { class: "btn link", onclick: () => removeRow(data.summaries, row), "aria-label": `Remove summary for ${row.organization || "organization"}` }, "Remove") : null))))
+      : h("p", { class: "muted funding-empty" }, "Add a meeting brief, contact update, or opportunity note."));
   const fileInput = h("input", { type: "file", accept: "application/json,.json", class: "funding-file-input", "aria-label": "Import tracker JSON", onchange: (e) => e.target.files?.[0] && importData(e.target.files[0]) });
   const sections = [
     { key: "overview", label: "Overview", content: [statusCard, readinessCard] },
     { key: "funders", label: "Funders", content: [fundersCard] },
     { key: "applications", label: "Applications", content: [applicationsCard] },
     { key: "followups", label: "Follow-ups", content: [followUpsCard] },
+    { key: "summaries", label: "Summaries", content: [summariesCard] },
     { key: "programmes", label: "Programmes", content: [programmesCard] },
     { key: "charts", label: "Charts", content: [h("div", { class: "funding-chart-grid" }, statusChart, readinessChart)] },
   ];
