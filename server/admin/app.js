@@ -154,7 +154,7 @@ const INITIAL_FUNDING_DATA = {
     { key: "followUps", label: "Follow-ups due in 7 days", value: 1, format: "number", tone: "purple" },
   ],
   statuses: [
-    { label: "Drafting", count: 3 }, { label: "Sent", count: 0 }, { label: "Awaiting reply", count: 1 },
+    { label: "In plan Stage", count: 3 }, { label: "Sent", count: 0 }, { label: "Awaiting reply", count: 1 },
     { label: "In conversation", count: 1 }, { label: "Shortlisted", count: 0 }, { label: "Awarded", count: 0 },
     { label: "Declined", count: 0 }, { label: "No response", count: 0 },
   ],
@@ -162,8 +162,8 @@ const INITIAL_FUNDING_DATA = {
     area, checklist: Array.from({ length: [4, 4, 5, 5, 3, 3, 2][i] }, () => ({ label: "", done: false })),
   })),
   followUps: [
-    { date: "2026-12-05", funder: "African Union Commission – Africa Think Tank Platform", opportunity: "Partnership enquiry: think-tank database, events, link to digitalisation consortia", status: "Drafting" },
-    { date: "2026-12-17", funder: "Mozilla Foundation", opportunity: "Fellowship 2027 – letter of intent", status: "Drafting" },
+    { date: "2026-12-05", funder: "African Union Commission – Africa Think Tank Platform", opportunity: "Partnership enquiry: think-tank database, events, link to digitalisation consortia", status: "In plan Stage" },
+    { date: "2026-12-17", funder: "Mozilla Foundation", opportunity: "Fellowship 2027 – letter of intent", status: "In plan Stage" },
   ],
   programmes: [
     { date: "2026-12-01", name: "Africa Think Tank Platform (ATTP) – events, fellowships, think-tank database; later the special fund", window: "No new consortium call announced. Special fund is meant to finance grants to more think tanks later.", fit: "High" },
@@ -734,7 +734,7 @@ async function renderFunding() {
   const fundersCard = h("section", { class: "card flush funding-wide funders-card" },
     h("div", { class: "card-head" }, h("h2", {}, "Funders"), h("span", { class: "muted" }, `${funderGroups.size} funders`)),
     funderRows.length ? fundingTable(["Funder / platform", "Opportunities", "Pipeline status", "Latest submission"], funderRows)
-      : h("p", { class: "muted funding-empty" }, "Funders will appear here as you add them to the applications log. Add targeted funders there with a Drafting status."));
+      : h("p", { class: "muted funding-empty" }, "Funders will appear here as you add them to the applications log. Add targeted funders there with an In plan Stage status."));
   data.summaries ??= [];
   const summaryCategories = ["Meeting brief", "Contact update", "Application opportunity", "Meeting request", "Other"];
   const summariesCard = h("section", { class: "card flush funding-wide summaries-card" },
