@@ -187,6 +187,7 @@ async function loadFundingData() {
       const data = raw ? JSON.parse(raw) : structuredClone(INITIAL_FUNDING_DATA);
       data.applications ??= [];
       data.summaries ??= [];
+      data.fundingPathways ??= [];
       return { data, saved: Boolean(raw) };
     }
     catch { return { data: structuredClone(INITIAL_FUNDING_DATA), saved: false }; }
@@ -195,6 +196,7 @@ async function loadFundingData() {
   const data = result.data ?? structuredClone(INITIAL_FUNDING_DATA);
   data.applications ??= [];
   data.summaries ??= [];
+  data.fundingPathways ??= [];
   return { data, saved: Boolean(result.data), updatedAt: result.updatedAt };
 }
 
@@ -400,6 +402,11 @@ async function renderFunding() {
     data.summaries.push(row);
     save(["add engagement summary"]);
   };
+  const addFundingPathway = (row) => {
+    data.fundingPathways ??= [];
+    data.fundingPathways.push(row);
+    save(["add funding pathway"]);
+  };
   const removeFollowUp = (row) => {
     data.followUps.splice(data.followUps.indexOf(row), 1);
     if (dueWithinWeek(row.date)) adjustMetric("followUps", -1);
@@ -499,6 +506,7 @@ async function renderFunding() {
         && ["metrics", "statuses", "readiness", "applications", "followUps", "programmes"].every((key) => Array.isArray(imported[key]))
         && imported.copy && typeof imported.copy === "object" && !Array.isArray(imported.copy)
         && (imported.summaries == null || (Array.isArray(imported.summaries) && imported.summaries.every((row) => row && [row.organization, row.contactName, row.category, row.summary, row.nextStep].every(textField) && (row.date == null || textField(row.date)))))
+        && (imported.fundingPathways == null || (Array.isArray(imported.fundingPathways) && imported.fundingPathways.every((row) => row && [row.tier, row.opportunity, row.amountBand, row.stage, row.tmaReadiness, row.gapsNextStep].every(textField))))
         && Object.values(imported.copy).every(textField)
         && imported.metrics.every((row) => row && textField(row.key) && textField(row.label) && textField(row.tone) && ["number", "currency", "percent"].includes(row.format) && numberField(row.value) && (row.manualValue == null || numberField(row.manualValue)))
         && imported.statuses.every((row) => row && textField(row.label) && numberField(row.count))
@@ -726,6 +734,23 @@ async function renderFunding() {
       h("td", {}, edit(row, "nextStep", "Next step", { multiline: true, emptyLabel: "Add next step" })),
       h("td", {}, canEditFunding() ? h("button", { class: "btn link", onclick: () => removeRow(data.summaries, row), "aria-label": `Remove summary for ${row.organization || "organization"}` }, "Remove") : null))))
       : h("p", { class: "muted funding-empty" }, "Add a meeting brief, contact update, or opportunity note."));
+  data.fundingPathways ??= [];
+  const pathwayStages = ["Opportunity identified", "Concept note prepared", "Partner discussion", "Application drafting", "Submitted", "On hold"];
+  const fundingPathwaysCard = h("section", { class: "card flush funding-wide pathways-card" },
+    h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "Funding pathways & tier readiness"), h("p", { class: "funding-hint" }, "Track the kind of support, the evidence TMA can offer, and what each route still needs. Amounts stay unset until a call or co-design gives us a real figure.")),
+      canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add funding pathway", [
+        { key: "tier", label: "Pathway / tier", required: true, focus: true }, { key: "opportunity", label: "Opportunity or partner", required: true },
+        { key: "amountBand", label: "Amount or budget status", value: "To be confirmed" }, { key: "stage", label: "Stage", type: "select", value: pathwayStages[0], options: pathwayStages.map((value) => ({ value, label: value })) },
+        { key: "tmaReadiness", label: "TMA fit and evidence", multiline: true }, { key: "gapsNextStep", label: "Gaps and next step", multiline: true },
+      ], addFundingPathway) }, "Add pathway") : null),
+    data.fundingPathways.length ? fundingTable(["Pathway / tier", "Opportunity or partner", "Amount / budget", "Stage", "TMA fit and evidence", "Gaps and next step", ""], data.fundingPathways.map((row) => h("tr", {},
+      h("td", {}, edit(row, "tier", "Pathway or tier")), h("td", {}, edit(row, "opportunity", "Opportunity or partner", { multiline: true })),
+      h("td", {}, edit(row, "amountBand", "Amount or budget status", { multiline: true })),
+      h("td", {}, edit(row, "stage", "Pathway stage", { type: "select", options: pathwayStages.map((value) => ({ value, label: value })) })),
+      h("td", {}, edit(row, "tmaReadiness", "TMA fit and evidence", { multiline: true, emptyLabel: "Add fit and evidence" })),
+      h("td", {}, edit(row, "gapsNextStep", "Gaps and next step", { multiline: true, emptyLabel: "Add gaps and next step" })),
+      h("td", {}, canEditFunding() ? h("button", { class: "btn link", onclick: () => removeRow(data.fundingPathways, row), "aria-label": `Remove ${row.tier || "funding pathway"}` }, "Remove") : null))))
+      : h("p", { class: "muted funding-empty" }, "Add a funding pathway to compare grant calls, pilot partnerships, and programme support."));
   const fileInput = h("input", { type: "file", accept: "application/json,.json", class: "funding-file-input", "aria-label": "Import tracker JSON", onchange: (e) => e.target.files?.[0] && importData(e.target.files[0]) });
   const sections = [
     { key: "overview", label: "Overview", content: [statusCard, readinessCard] },
@@ -733,6 +758,7 @@ async function renderFunding() {
     { key: "applications", label: "Applications", content: [applicationsCard] },
     { key: "followups", label: "Follow-ups", content: [followUpsCard] },
     { key: "summaries", label: "Summaries", content: [summariesCard] },
+    { key: "grant-readiness", label: "Grant readiness", content: [fundingPathwaysCard] },
     { key: "programmes", label: "Programmes", content: [programmesCard] },
     { key: "charts", label: "Charts", content: [h("div", { class: "funding-chart-grid" }, statusChart, readinessChart)] },
   ];

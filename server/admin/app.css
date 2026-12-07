@@ -331,6 +331,8 @@ dl.fields dd { white-space: pre-wrap; word-break: break-word; color: var(--ink);
 .followups-card table { min-width: 1220px; }
 .summaries-card table { min-width: 1320px; }
 .summaries-card td:nth-child(5), .summaries-card td:nth-child(6) { min-width: 300px; max-width: 460px; white-space: normal; }
+.pathways-card table { min-width: 1480px; }
+.pathways-card td:nth-child(5), .pathways-card td:nth-child(6) { min-width: 320px; max-width: 480px; white-space: normal; }
 .funding-wide td { font-size: 13px; line-height: 1.5; }
 .funding-panel .table-wrap, .funding-grid .table-wrap { border: 0; border-top: 1px solid #e8eaee; border-radius: 0 0 12px 12px; }
 .funding-panel .card.flush, .funding-grid .card.flush { overflow: hidden; }
