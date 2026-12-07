@@ -11,6 +11,7 @@ const secure = process.env.COOKIE_SECURE !== "false";
 const PAGE_SIZE = 25;
 const AUDIT_PAGE_SIZE = 50;
 const BULK_MAX = 500;
+const FOLLOW_UP_ENGAGEMENT_TYPES = ["LinkedIn Introduction", "Email Introduction", "Virtual Meeting", "Physical Meeting"];
 
 /** Shared WHERE clause for the lead list and CSV export. */
 function filters(url) {
@@ -335,7 +336,7 @@ async function saveFundingTracker(req, user) {
     && data.readiness.every((row) => row && isRequiredText(row.area) && Array.isArray(row.checklist) && row.checklist.every((item) => item && isText(item.label) && typeof item.done === "boolean"))
     && data.applications.every((row) => row && isRequiredText(row.funder) && isRequiredText(row.opportunity) && isRequiredText(row.status) && isText(row.nextActionDate) && (row.submittedDate == null || (isText(row.submittedDate) && (!row.submittedDate || /^\d{4}-\d{2}-\d{2}$/.test(row.submittedDate)))) && isCount(row.requestedUsd) && (row.id == null || isRequiredText(row.id)))
     && uniqueApplicationIds.size === applicationIds.length
-    && data.followUps.every((row) => row && isRequiredText(row.date) && isRequiredText(row.funder) && isRequiredText(row.opportunity) && isRequiredText(row.status) && (row.contactName == null || isText(row.contactName)) && (row.phone == null || isText(row.phone)) && (row.applicationId == null || isText(row.applicationId)) && (!row.applicationId || uniqueApplicationIds.has(row.applicationId)))
+    && data.followUps.every((row) => row && isRequiredText(row.date) && isRequiredText(row.funder) && isRequiredText(row.opportunity) && isRequiredText(row.status) && (row.engagementType == null || (isText(row.engagementType) && (!row.engagementType || FOLLOW_UP_ENGAGEMENT_TYPES.includes(row.engagementType)))) && (row.contactName == null || isText(row.contactName)) && (row.phone == null || isText(row.phone)) && (row.applicationId == null || isText(row.applicationId)) && (!row.applicationId || uniqueApplicationIds.has(row.applicationId)))
     && data.programmes.every((row) => row && isRequiredText(row.date) && isRequiredText(row.name) && isText(row.window) && isText(row.fit));
   if (!valid) throw new HttpError(400, "Funding tracker rows contain invalid values");
   if (data.metrics.length > 30 || data.statuses.length > 50 || data.readiness.length > 50 || data.applications.length > 100 || data.followUps.length > 100 || data.programmes.length > 100) {

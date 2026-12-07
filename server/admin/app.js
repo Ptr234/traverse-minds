@@ -12,6 +12,7 @@ const FORM_LABELS = {
   "careers-application": "Careers application", "call-request": "Intro call request",
 };
 const formLabel = (f) => FORM_LABELS[f] ?? f;
+const FOLLOW_UP_ENGAGEMENT_TYPES = ["LinkedIn Introduction", "Email Introduction", "Virtual Meeting", "Physical Meeting"];
 const isAdmin = () => state.user?.role === "admin";
 const canEditFunding = () => Boolean(state.user);
 
@@ -495,7 +496,7 @@ async function renderFunding() {
         && imported.statuses.every((row) => row && textField(row.label) && numberField(row.count))
         && imported.readiness.every((row) => row && textField(row.area) && Array.isArray(row.checklist) && row.checklist.every((item) => item && textField(item.label) && typeof item.done === "boolean"))
         && imported.applications.every((row) => row && [row.funder, row.opportunity, row.status, row.nextActionDate].every(textField) && (row.submittedDate == null || textField(row.submittedDate)) && numberField(row.requestedUsd) && (row.id == null || textField(row.id)))
-        && imported.followUps.every((row) => row && [row.date, row.funder, row.opportunity, row.status].every(textField) && (row.contactName == null || textField(row.contactName)) && (row.phone == null || textField(row.phone)) && (!row.applicationId || (textField(row.applicationId) && imported.applications.some((application) => application.id === row.applicationId))))
+        && imported.followUps.every((row) => row && [row.date, row.funder, row.opportunity, row.status].every(textField) && (row.engagementType == null || (textField(row.engagementType) && (!row.engagementType || FOLLOW_UP_ENGAGEMENT_TYPES.includes(row.engagementType)))) && (row.contactName == null || textField(row.contactName)) && (row.phone == null || textField(row.phone)) && (!row.applicationId || (textField(row.applicationId) && imported.applications.some((application) => application.id === row.applicationId))))
         && imported.programmes.every((row) => row && [row.date, row.name, row.window, row.fit].every(textField));
       if (!valid) throw new Error("This file is not a valid funding tracker export.");
       await persistFundingData(imported, ["import"], updatedAt);
@@ -604,7 +605,7 @@ async function renderFunding() {
   }).map(({ row }) => row);
   const followUpTable = (rows) => fundingTable([
     editCopy("followUpDate", "Follow-up date column"), editCopy("funder", "Funder column"),
-    editCopy("opportunity", "Opportunity column"), editCopy("status", "Status column"), "Contact", "WhatsApp number", "Linked application", "",
+    editCopy("opportunity", "Opportunity column"), "Engagement category", editCopy("status", "Status column"), "Contact", "WhatsApp number", "Linked application", "",
   ], rows.map((row) => {
     const linkedApp = () => fundingEditor({ applicationId: row.applicationId || "" }, "applicationId", "Linked application", (id) => {
       const application = data.applications.find((item) => item.id === id);
@@ -622,6 +623,7 @@ async function renderFunding() {
     return h("tr", {},
       h("td", {}, editFollowUp(row, "date", "Follow-up date", { type: "date", format: formatFundingDate })),
       h("td", {}, editFollowUp(row, "funder", "Funder / platform")), h("td", {}, editFollowUp(row, "opportunity", "Opportunity", { multiline: true })),
+      h("td", {}, editFollowUp(row, "engagementType", "Engagement category", { type: "select", emptyLabel: "Choose category", options: [{ value: "", label: "Choose category" }, ...FOLLOW_UP_ENGAGEMENT_TYPES.map((value) => ({ value, label: value }))] })),
       h("td", {}, editFollowUp(row, "status", "Follow-up status", { type: "select", options: applicationStatusOptions })),
       h("td", {}, editFollowUp(row, "contactName", "Contact name", { emptyLabel: "Add contact" })),
       h("td", {}, editFollowUp(row, "phone", "WhatsApp number", { emptyLabel: "Add number" }), row.phone ? h("a", {
@@ -639,7 +641,7 @@ async function renderFunding() {
     ...data.followUps.map((row, index) => ({ value: `followup:${index}`, label: `Existing follow-up · ${row.funder || "Unnamed funder"} — ${row.opportunity || "Unnamed opportunity"}`, row })),
   ];
   const followUpSource = [{ value: "manual", label: "Manual entry (type details below)" }, ...followUpOptions];
-  const followUpsCard = h("section", { class: "card flush funding-wide" },
+  const followUpsCard = h("section", { class: "card flush funding-wide followups-card" },
     h("div", { class: "card-head" }, editCopy("followUpsTitle", "Follow-ups section title"), canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add follow-up", [
       { key: "source", label: "Link to an application (optional)", type: "select", value: "manual", options: followUpSource, onChange: (value, controls) => {
         const selected = followUpOptions.find((option) => option.value === value)?.row;
@@ -658,7 +660,9 @@ async function renderFunding() {
         }
       } },
       { key: "date", label: "Next follow-up", type: "date", required: true }, { key: "funder", label: "Funder / platform", required: true, focus: true },
-      { key: "opportunity", label: "Opportunity", multiline: true, required: true }, { key: "status", label: "Status", type: "select", value: applicationStatusOptions[0]?.value ?? "", options: applicationStatusOptions, required: true },
+      { key: "opportunity", label: "Opportunity", multiline: true, required: true },
+      { key: "engagementType", label: "Engagement category", type: "select", value: "", options: [{ value: "", label: "Choose category" }, ...FOLLOW_UP_ENGAGEMENT_TYPES.map((value) => ({ value, label: value }))], required: true },
+      { key: "status", label: "Status", type: "select", value: applicationStatusOptions[0]?.value ?? "", options: applicationStatusOptions, required: true },
       { key: "contactName", label: "Contact name (optional)" }, { key: "phone", label: "WhatsApp number (optional)", type: "tel", placeholder: "+256 7xx xxx xxx" },
       { key: "applicationId", type: "hidden", value: "" },
     ], ({ source, ...row }) => addFollowUp(row)) }, "Add follow-up") : null),
