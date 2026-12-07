@@ -715,25 +715,46 @@ async function renderFunding() {
     h("div", { class: "card-head" }, editCopy("programmesTitle", "Programmes section title"), canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add programme", [{ key: "date", label: "Check from", type: "date", required: true }, { key: "name", label: "Programme", multiline: true, required: true }, { key: "window", label: "Expected window", multiline: true }, { key: "fit", label: "Fit" }], (row) => addRow(data.programmes, row)) }, "Add programme") : null),
     programmeTable(programmesNext),
     programmesLater.length ? h("details", { class: "later-rows" }, h("summary", {}, `Later programmes (${programmesLater.length})`), programmeTable(programmesLater)) : null);
+  data.funderWebsites ??= {};
+  const funderKey = (name) => String(name || "").trim().toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
   const funderGroups = new Map();
+  const ensureFunderGroup = (name) => {
+    const cleanName = String(name || "").trim();
+    if (!cleanName) return null;
+    const key = funderKey(cleanName);
+    if (!funderGroups.has(key)) funderGroups.set(key, { key, name: cleanName, count: 0, statuses: new Set(), submitted: [] });
+    return funderGroups.get(key);
+  };
   data.applications.forEach((application) => {
     if (application.detailsPending) return;
-    const name = application.funder.trim();
-    const key = name.toLocaleLowerCase();
-    if (!funderGroups.has(key)) funderGroups.set(key, { name, count: 0, statuses: new Set(), submitted: [] });
-    const group = funderGroups.get(key);
+    const group = ensureFunderGroup(application.funder);
     group.count += 1;
     if (application.status) group.statuses.add(application.status);
     if (application.submittedDate) group.submitted.push(application.submittedDate);
   });
+  data.followUps.forEach((row) => ensureFunderGroup(row.funder));
+  data.summaries.forEach((row) => ensureFunderGroup(row.organization));
+  const websiteLinks = (group) => {
+    const website = data.funderWebsites[group.key] || "";
+    const validLink = /^https:\/\/\S+$/i.test(website);
+    return h("div", { class: "tracker-contact-links" },
+      validLink ? h("a", { href: website, target: "_blank", rel: "noopener noreferrer" }, "Visit website") : null,
+      fundingEditor({ website }, "website", `${group.name} website`, (value) => {
+        const next = value.trim();
+        if (next && !/^https:\/\/\S+$/i.test(next)) return toast("Enter a full website address starting with https://", "error");
+        data.funderWebsites[group.key] = next;
+        save([`${group.name} website`]);
+      }, { emptyLabel: "Add website", placeholder: "https://example.org" }));
+  };
   const funderRows = [...funderGroups.values()].sort((a, b) => a.name.localeCompare(b.name)).map((group) => h("tr", {},
     h("td", {}, group.name),
+    h("td", {}, websiteLinks(group)),
     h("td", { class: "num" }, String(group.count)),
     h("td", {}, [...group.statuses].sort().join(", ") || "—"),
     h("td", {}, group.submitted.length ? formatFundingDate(group.submitted.sort().at(-1)) : "—")));
   const fundersCard = h("section", { class: "card flush funding-wide funders-card" },
     h("div", { class: "card-head" }, h("h2", {}, "Funders"), h("span", { class: "muted" }, `${funderGroups.size} funders`)),
-    funderRows.length ? fundingTable(["Funder / platform", "Opportunities", "Pipeline status", "Latest submission"], funderRows)
+    funderRows.length ? fundingTable(["Funder / platform", "Website", "Applications", "Pipeline status", "Latest submission"], funderRows)
       : h("p", { class: "muted funding-empty" }, "Funders will appear here as you add them to the applications log. Add targeted funders there with an In plan Stage status."));
   data.summaries ??= [];
   const summaryCategories = ["Meeting brief", "Contact update", "Application opportunity", "Meeting request", "Other"];
