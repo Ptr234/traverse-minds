@@ -292,6 +292,23 @@ async function renderFunding() {
   };
   const edit = (item, key, label, options = {}) => fundingEditor(item, key, label,
     (value) => { item[key] = options.type === "number" ? Math.max(0, Number(value) || 0) : value; save([label]); }, options);
+  const contactEmails = (item, key, label) => {
+    const emails = String(item[key] || "").split(/[;,\s]+/).map((email) => email.trim()).filter((email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+    return h("div", { class: "tracker-contact-links" },
+      ...emails.map((email) => h("a", { href: `mailto:${email}` }, email)),
+      edit(item, key, label, { emptyLabel: "Add email(s)" }));
+  };
+  const sourceLinks = (item, key, label) => {
+    const links = String(item[key] || "").split(/\n+/).map((line) => {
+      const match = line.trim().match(/^(.*?)\s*\|\s*(https:\/\/\S+)$/i);
+      const url = match ? match[2] : line.trim();
+      if (!/^https:\/\//i.test(url)) return null;
+      return { label: match?.[1]?.trim() || url, url };
+    }).filter(Boolean);
+    return h("div", { class: "tracker-contact-links" },
+      ...links.map((link) => h("a", { href: link.url, target: "_blank", rel: "noopener noreferrer" }, link.label)),
+      edit(item, key, label, { multiline: true, emptyLabel: "Add links" }));
+  };
   const editCopy = (key, label, options) => edit(copy, key, label, options);
   const applicationStatusOptions = data.statuses.map((row) => ({ value: row.label, label: row.label }));
   const changeApplicationStatus = (application, status) => {
@@ -723,12 +740,15 @@ async function renderFunding() {
     h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "Engagement summaries"), h("p", { class: "funding-hint" }, "Meeting briefs, contact updates, and opportunity notes with their next actions.")),
       canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add summary", [
         { key: "date", label: "Date", type: "date" }, { key: "organization", label: "Funder / organization", required: true, focus: true },
-        { key: "contactName", label: "Contact" }, { key: "category", label: "Summary type", type: "select", value: summaryCategories[0], options: summaryCategories.map((value) => ({ value, label: value })) },
+        { key: "contactName", label: "Contact" }, { key: "contactEmail", label: "Contact email(s)", placeholder: "Separate multiple emails with semicolons" },
+        { key: "links", label: "Reference links", multiline: true, placeholder: "One per line: Link title | https://..." },
+        { key: "category", label: "Summary type", type: "select", value: summaryCategories[0], options: summaryCategories.map((value) => ({ value, label: value })) },
         { key: "summary", label: "Summary", multiline: true, required: true }, { key: "nextStep", label: "Next step", multiline: true },
       ], addSummary) }, "Add summary") : null),
-    data.summaries.length ? fundingTable(["Date", "Funder / organization", "Contact", "Type", "Summary", "Next step", ""], data.summaries.map((row) => h("tr", {},
+    data.summaries.length ? fundingTable(["Date", "Funder / organization", "Contact", "Email", "Links", "Type", "Summary", "Next step", ""], data.summaries.map((row) => h("tr", {},
       h("td", {}, edit(row, "date", "Summary date", { type: "date", format: formatFundingDate, emptyLabel: "Add date" })),
       h("td", {}, edit(row, "organization", "Funder or organization")), h("td", {}, edit(row, "contactName", "Contact", { emptyLabel: "Add contact" })),
+      h("td", {}, contactEmails(row, "contactEmail", "Contact email(s)")), h("td", {}, sourceLinks(row, "links", "Reference links")),
       h("td", {}, edit(row, "category", "Summary type", { type: "select", options: summaryCategories.map((value) => ({ value, label: value })) })),
       h("td", {}, edit(row, "summary", "Summary", { multiline: true, emptyLabel: "Add summary" })),
       h("td", {}, edit(row, "nextStep", "Next step", { multiline: true, emptyLabel: "Add next step" })),
@@ -740,15 +760,19 @@ async function renderFunding() {
     h("div", { class: "card-head" }, h("div", {}, h("h2", {}, "Funding pathways & tier readiness"), h("p", { class: "funding-hint" }, "Track the kind of support, the evidence TMA can offer, and what each route still needs. Amounts stay unset until a call or co-design gives us a real figure.")),
       canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add funding pathway", [
         { key: "tier", label: "Pathway / tier", required: true, focus: true }, { key: "opportunity", label: "Opportunity or partner", required: true },
+        { key: "contactEmail", label: "Contact email(s)", placeholder: "Separate multiple emails with semicolons" },
         { key: "amountBand", label: "Amount or budget status", value: "To be confirmed" }, { key: "stage", label: "Stage", type: "select", value: pathwayStages[0], options: pathwayStages.map((value) => ({ value, label: value })) },
         { key: "tmaReadiness", label: "TMA fit and evidence", multiline: true }, { key: "gapsNextStep", label: "Gaps and next step", multiline: true },
+        { key: "links", label: "Reference links", multiline: true, placeholder: "One per line: Link title | https://..." },
       ], addFundingPathway) }, "Add pathway") : null),
-    data.fundingPathways.length ? fundingTable(["Pathway / tier", "Opportunity or partner", "Amount / budget", "Stage", "TMA fit and evidence", "Gaps and next step", ""], data.fundingPathways.map((row) => h("tr", {},
+    data.fundingPathways.length ? fundingTable(["Pathway / tier", "Opportunity or partner", "Contact email", "Amount / budget", "Stage", "TMA fit and evidence", "Gaps and next step", "Links", ""], data.fundingPathways.map((row) => h("tr", {},
       h("td", {}, edit(row, "tier", "Pathway or tier")), h("td", {}, edit(row, "opportunity", "Opportunity or partner", { multiline: true })),
+      h("td", {}, contactEmails(row, "contactEmail", "Contact email(s)")),
       h("td", {}, edit(row, "amountBand", "Amount or budget status", { multiline: true })),
       h("td", {}, edit(row, "stage", "Pathway stage", { type: "select", options: pathwayStages.map((value) => ({ value, label: value })) })),
       h("td", {}, edit(row, "tmaReadiness", "TMA fit and evidence", { multiline: true, emptyLabel: "Add fit and evidence" })),
       h("td", {}, edit(row, "gapsNextStep", "Gaps and next step", { multiline: true, emptyLabel: "Add gaps and next step" })),
+      h("td", {}, sourceLinks(row, "links", "Reference links")),
       h("td", {}, canEditFunding() ? h("button", { class: "btn link", onclick: () => removeRow(data.fundingPathways, row), "aria-label": `Remove ${row.tier || "funding pathway"}` }, "Remove") : null))))
       : h("p", { class: "muted funding-empty" }, "Add a funding pathway to compare grant calls, pilot partnerships, and programme support."));
   const fileInput = h("input", { type: "file", accept: "application/json,.json", class: "funding-file-input", "aria-label": "Import tracker JSON", onchange: (e) => e.target.files?.[0] && importData(e.target.files[0]) });
