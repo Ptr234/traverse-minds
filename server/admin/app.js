@@ -590,16 +590,17 @@ async function renderFunding() {
   const applicationRows = data.applications.map((row) => h("tr", {},
     h("td", {}, editApplication(row, "funder", "Funder / platform")),
     h("td", {}, editApplication(row, "opportunity", "Opportunity", { multiline: true })),
+    h("td", {}, sourceLinks(row, "links", "Application links")),
     h("td", { class: "num" }, editApplicationAmount(row)),
     h("td", {}, editApplication(row, "status", "Application status", { type: "select", options: applicationStatusOptions })),
     h("td", {}, edit(row, "submittedDate", "Submitted date", { type: "date", format: formatFundingDate })),
     h("td", {}, edit(row, "nextActionDate", "Next action date", { type: "date", format: formatFundingDate })),
     h("td", {}, canEditFunding() ? h("button", { class: "btn link", onclick: () => removeApplication(row), "aria-label": `Remove ${row.funder || "application"}` }, "Remove") : null)));
-  const applicationsCard = h("section", { class: "card flush funding-wide" },
-    h("div", { class: "card-head" }, h("h2", {}, "Applications log"), canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add application", [{ key: "funder", label: "Funder / platform", required: true }, { key: "opportunity", label: "Opportunity", multiline: true, required: true }, { key: "requestedUsd", label: "Requested amount (USD)", type: "number", value: 0 }, { key: "status", label: "Status", type: "select", value: applicationStatusOptions[0]?.value ?? "", options: applicationStatusOptions, required: true }, { key: "submittedDate", label: "Submitted date", type: "date" }, { key: "nextActionDate", label: "Next action date", type: "date" }], addApplication) }, "Add application") : null),
+  const applicationsCard = h("section", { class: "card flush funding-wide applications-card" },
+    h("div", { class: "card-head" }, h("h2", {}, "Applications log"), canEditFunding() ? h("button", { class: "btn secondary small", onclick: () => openFundingForm("Add application", [{ key: "funder", label: "Funder / platform", required: true }, { key: "opportunity", label: "Opportunity", multiline: true, required: true }, { key: "links", label: "Application or reference links", multiline: true, placeholder: "One per line: Link title | https://..." }, { key: "requestedUsd", label: "Requested amount (USD)", type: "number", value: 0 }, { key: "status", label: "Status", type: "select", value: applicationStatusOptions[0]?.value ?? "", options: applicationStatusOptions, required: true }, { key: "submittedDate", label: "Submitted date", type: "date" }, { key: "nextActionDate", label: "Next action date", type: "date" }], addApplication) }, "Add application") : null),
     pendingApplicationDetails ? h("p", { class: "funding-data-note" }, `${pendingApplicationDetails} rows are placeholders from the original summary. Replace their funder and opportunity details when available.`)
       : unlistedApplicationCount ? h("p", { class: "funding-data-note" }, `${unlistedApplicationCount} applications are included in the dashboard total but don’t have individual entries in this log yet.`) : null,
-    data.applications.length ? fundingTable(["Funder / platform", "Opportunity", "Requested (USD)", "Status", "Submitted", "Next action", ""], applicationRows) : h("p", { class: "muted funding-empty" }, "No applications recorded yet. Add an application to begin tracking individual opportunities."));
+    data.applications.length ? fundingTable(["Funder / platform", "Opportunity", "Link", "Requested (USD)", "Status", "Submitted", "Next action", ""], applicationRows) : h("p", { class: "muted funding-empty" }, "No applications recorded yet. Add an application to begin tracking individual opportunities."));
 
   const readinessRows = data.readiness.map((row) => {
     const items = row.checklist || (row.checklist = []);

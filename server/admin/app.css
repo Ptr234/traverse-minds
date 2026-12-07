@@ -328,6 +328,8 @@ dl.fields dd { white-space: pre-wrap; word-break: break-word; color: var(--ink);
 .funding-panel tbody tr:hover, .funding-grid tbody tr:hover { background: #edf4f9; }
 .funding-panel tbody tr:hover td:first-child, .funding-grid tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--funding-orange); }
 .funding-wide table { min-width: 980px; }
+.applications-card table { min-width: 1260px; }
+.applications-card td:nth-child(3) { min-width: 210px; max-width: 300px; white-space: normal; }
 .followups-card table { min-width: 1220px; }
 .summaries-card table { min-width: 1660px; }
 .summaries-card td:nth-child(4) { min-width: 220px; white-space: normal; }
