@@ -142,7 +142,7 @@ export function BulkTrainingModal({ open, onClose }: Props) {
                 <div>
                   <span
                     className="inline-block px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white"
-                    style={{ background: "#ff4c00", borderRadius: 999 }}
+                    style={{ background: "#17568a", borderRadius: 999 }}
                   >
                     Bulk Training
                   </span>
@@ -159,9 +159,9 @@ export function BulkTrainingModal({ open, onClose }: Props) {
                     <div key={text} className="flex items-start gap-3">
                       <div
                         className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center"
-                        style={{ background: "rgba(255,76,0,0.12)", borderRadius: 0 }}
+                        style={{ background: "rgba(23,86,138,0.16)", borderRadius: 0 }}
                       >
-                        <Icon className="h-4 w-4" style={{ color: "#ff4c00" }} />
+                        <Icon className="h-4 w-4" style={{ color: "#17568a" }} />
                       </div>
                       <p className="text-sm leading-relaxed" style={{ color: "rgba(255,255,255,0.65)" }}>{text}</p>
                     </div>
@@ -192,7 +192,7 @@ export function BulkTrainingModal({ open, onClose }: Props) {
                     <button
                       onClick={onClose}
                       className="mt-8 text-sm font-semibold"
-                      style={{ color: "#ff4c00" }}
+                      style={{ color: "#17568a" }}
                     >
                       Close
                     </button>
@@ -203,7 +203,7 @@ export function BulkTrainingModal({ open, onClose }: Props) {
                     <div className="lg:hidden mb-2">
                       <span
                         className="inline-block mb-3 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white"
-                        style={{ background: "#ff4c00", borderRadius: 999 }}
+                        style={{ background: "#17568a", borderRadius: 999 }}
                       >
                         Bulk Training
                       </span>

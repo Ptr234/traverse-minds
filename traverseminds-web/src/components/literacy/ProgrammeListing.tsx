@@ -25,16 +25,19 @@ export function ProgrammeListing({ programmes }: { programmes: Programme[] }) {
       <div className="container-max py-14 lg:py-20">
         <SectionHeader title="Programmes" />
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="font-serif text-[clamp(26px,3vw,36px)] font-semibold leading-tight text-black">Our training programmes.</h2>
-          <div role="group" aria-label="Filter by audience" className="flex flex-wrap border border-black/15">
+          <div>
+            <h2 className="font-serif text-[clamp(26px,3vw,36px)] font-semibold leading-tight text-black">Training for every kind of team.</h2>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-gn-400">Choose a programme built around the people, devices and risks in your day-to-day life.</p>
+          </div>
+          <div role="group" aria-label="Filter by audience" className="flex flex-wrap gap-2">
             {filters.map((f) => (
               <button
                 key={f.value}
                 type="button"
                 onClick={() => setFilter(f.value)}
                 aria-pressed={filter === f.value}
-                className={`border-r border-black/15 px-4 py-2 font-mono text-[12px] uppercase tracking-wider last:border-r-0 ${
-                  filter === f.value ? "bg-black text-white" : "text-gn-300 hover:bg-bg-light"
+                className={`min-h-11 border px-4 py-2 font-mono text-[12px] uppercase tracking-wider transition-colors ${
+                  filter === f.value ? "border-accent bg-accent text-white" : "border-black/15 text-gn-300 hover:border-accent hover:text-accent"
                 }`}
               >
                 {f.label}
@@ -46,14 +49,14 @@ export function ProgrammeListing({ programmes }: { programmes: Programme[] }) {
         {filtered.length === 0 ? (
           <p className="mt-10 text-[16px] text-gn-400">No programmes for this audience yet. Ask us about a custom course.</p>
         ) : (
-          <ul className="mt-10 grid grid-cols-1 gap-x-10 gap-y-14 md:grid-cols-2">
+          <ul className="mt-10 grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
             {filtered.map((p) => (
-              <li key={p.id} className="group flex flex-col">
+              <li key={p.id} className="group flex flex-col border border-black/10 bg-white p-4 transition-shadow hover:shadow-card sm:p-5">
                 <Link href={`/literacy/${p.slug}`} className="block">
                   <div className="tech-card relative aspect-[16/9] overflow-hidden bg-gn-800">
                     <Image src={p.image} alt={p.title} fill className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, 50vw" />
                   </div>
-                  <Kicker className="mt-4">For {p.audience}</Kicker>
+                  <Kicker className="mt-5">For {p.audience}</Kicker>
                   <h3 className="mt-2 font-serif text-[24px] font-semibold leading-tight text-black transition-colors group-hover:text-accent">{p.title}</h3>
                 </Link>
                 <p className="mt-2 text-[16px] leading-relaxed text-gn-400">{p.description}</p>

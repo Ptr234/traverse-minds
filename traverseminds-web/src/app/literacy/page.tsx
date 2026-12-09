@@ -2,14 +2,16 @@ import { Metadata } from "next";
 import { CitedStats } from "@/components/ui/CitedStats";
 import { getStatistics } from "@/lib/statistics";
 import { SectionBar } from "@/components/magazine/SectionBar";
-import { PageHeader } from "@/components/magazine/PageHeader";
 import { ProgrammeListing } from "@/components/literacy/ProgrammeListing";
 import { getProgrammes } from "@/lib/cms";
 import { Button } from "@/components/ui/Button";
-import { MapPin, Monitor, Layers, Building } from "lucide-react";
+import { MapPin, Monitor, Layers, Building, ArrowRight, ShieldCheck } from "lucide-react";
 import { BulkTrainingQuoteButton } from "@/components/literacy/BulkTrainingQuoteButton";
 import { SectionHeader } from "@/components/magazine/primitives";
 import { PageTransition } from "@/components/ui/PageTransition";
+import Image from "next/image";
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Digital Literacy | Building a Cyber-Safe Generation in Africa",
@@ -61,15 +63,30 @@ const learningOutcomes = [
 export default async function LiteracyPage() {
   const [stats, programmes] = await Promise.all([getStatistics("literacy", 4), getProgrammes()]);
   return (
-    <div className="flex flex-col">
+    <div className="literacy-page flex flex-col">
       <PageTransition>
         <SectionBar />
-        <PageHeader
-          crumbs={[{ name: "Home", href: "/" }, { name: "Literacy", href: "/literacy" }]}
-          kicker="Digital Literacy"
-          title="Digital safety for every Ugandan"
-          dek="Practical, language-accessible digital safety training for schools, small businesses, government agencies and NGOs across Uganda."
-        />
+        <header className="literacy-hero">
+          <div className="container-max">
+            <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Literacy", href: "/literacy" }]} />
+            <div className="literacy-hero-grid">
+              <div className="literacy-hero-copy">
+                <p className="literacy-eyebrow"><ShieldCheck className="h-4 w-4" aria-hidden /> Digital Literacy · Uganda</p>
+                <h1>Build confidence for a safer digital life.</h1>
+                <p className="literacy-hero-dek">Practical, language-accessible training that helps people protect themselves, their communities and their organisations online.</p>
+                <div className="literacy-hero-actions">
+                  <Link href="#programmes" className="literacy-primary-action">Explore programmes <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+                  <Link href="#booking" className="literacy-secondary-action">Train your organisation</Link>
+                </div>
+                <p className="literacy-hero-note">For schools, small businesses, government and community groups</p>
+              </div>
+              <div className="literacy-hero-visual">
+                <Image src="/imagestouse/Digital%20Literacy.jpeg" alt="Digital literacy training in Uganda" fill priority sizes="(max-width: 900px) 100vw, 48vw" className="object-cover" />
+                <div className="literacy-image-caption"><span className="literacy-caption-icon"><ShieldCheck className="h-5 w-5" aria-hidden /></span><span><strong>Skills for real life</strong><small>Learn it today. Use it tomorrow.</small></span></div>
+              </div>
+            </div>
+          </div>
+        </header>
         <ProgrammeListing programmes={programmes} />
         <CitedStats stats={stats} eyebrow="Why It Matters" title="The skills gap, in numbers" background="#f0f1f4" />
 

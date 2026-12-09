@@ -55,6 +55,7 @@ export function Navbar() {
   // URLs end in a slash (trailingSlash export); a section also counts as current on its subpages
   const path = (pathname ?? "/").replace(/(.)\/$/, "$1");
   const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+  const brandAccent = isCurrent("/literacy") ? "#17568a" : "#ff4c00";
   const [prevPathname, setPrevPathname] = useState(pathname);
 
   if (pathname !== prevPathname) {
@@ -252,7 +253,7 @@ export function Navbar() {
             }}
           >
             <span style={{ fontSize: 14, fontWeight: 700, letterSpacing: "-0.3px", color: "#fff" }}>
-              Traverse<span style={{ color: "#ff4c00" }}>Minds</span> Africa
+              Traverse<span style={{ color: brandAccent }}>Minds</span> Africa
             </span>
           </div>
 
@@ -461,7 +462,7 @@ export function Navbar() {
                       href={link.href}
                       onClick={() => setIsMobileOpen(false)}
                       className="block py-6 text-2xl font-medium tracking-tight border-b border-gn-700/50"
-                      style={{ color: isActive ? "#ff4c00" : "#000" }}
+                      style={{ color: isActive ? brandAccent : "#000" }}
                     >
                       {link.label}
                     </Link>
