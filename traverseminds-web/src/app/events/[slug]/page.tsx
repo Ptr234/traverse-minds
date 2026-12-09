@@ -148,6 +148,19 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </section>
         ) : null}
 
+        {event.galleryUrls && event.galleryUrls.length > 0 && (
+          <section className="container-max py-12 sm:py-14">
+            <SectionHeader title="Moments from the event" />
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              {event.galleryUrls.map((url, i) => (
+                <div key={url} className="relative aspect-square overflow-hidden bg-gn-800">
+                  <Image src={url} alt={`${title}, photo ${i + 1}`} fill className="object-cover transition-transform duration-500 hover:scale-[1.03]" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {!isPast && (
           <section id="rsvp" className="scroll-mt-20 bg-gn-900">
             <div className="container-max grid gap-10 py-12 sm:py-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
@@ -165,19 +178,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               <div className="border border-black/10 bg-white p-5 sm:p-8">
                 <RsvpForm eventTitle={title} />
               </div>
-            </div>
-          </section>
-        )}
-
-        {event.galleryUrls && event.galleryUrls.length > 0 && (
-          <section className="container-max py-12 sm:py-14">
-            <SectionHeader title="Moments from the event" />
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-              {event.galleryUrls.map((url, i) => (
-                <div key={url} className="relative aspect-square overflow-hidden bg-gn-800">
-                  <Image src={url} alt={`${title}, photo ${i + 1}`} fill className="object-cover transition-transform duration-500 hover:scale-[1.03]" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
-                </div>
-              ))}
             </div>
           </section>
         )}
