@@ -34,7 +34,7 @@ export function SectionHeader({
   dark?: boolean;
 }) {
   return (
-    <div className={`mb-6 flex items-baseline justify-between border-t-2 pt-3 ${dark ? "border-white/80" : "border-black"}`}>
+    <div className="mb-6 flex items-baseline justify-between">
       <h2 className={`flex items-center gap-2 font-mono text-[13px] font-semibold uppercase tracking-[0.14em] ${dark ? "text-white" : "text-black"}`}>
         <span className="h-2 w-2 bg-accent" aria-hidden />
         {title}
