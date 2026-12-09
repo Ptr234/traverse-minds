@@ -30,6 +30,9 @@
   --color-accent-strong: #123d63;
   --color-accent-muted: rgba(23, 86, 138, 0.15);
   --color-accent-on-dark: #69b5ed;
+  --color-accent-secondary: #267a42;
+  --color-accent-secondary-ink: #1d6736;
+  --color-accent-secondary-on-dark: #66bd7e;
   --color-emerald: #2b9239;
   --color-emerald-muted: rgba(43, 146, 57, 0.15);
 
@@ -657,8 +660,14 @@ a, button, [role="button"], summary, label[for] {
 .text-accent:not(:is(h1, h2, h3, h1 *, h2 *, h3 *)) {
   color: var(--color-accent-ink);
 }
+.text-accent-secondary {
+  color: var(--color-accent-secondary-ink);
+}
 :is(.text-white, .bg-bg-dark, .bg-primary, .bg-black, .bg-accent) .text-accent {
   color: var(--color-accent-on-dark);
+}
+:is(.text-white, .bg-bg-dark, .bg-primary, .bg-black) .text-accent-secondary {
+  color: var(--color-accent-secondary-on-dark);
 }
 
 /* White text on blue fills uses the deeper shade for accessible contrast. */

@@ -7,7 +7,7 @@ import { formatStoryDate, type Story } from "@/lib/content";
 
 export function Kicker({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={`font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent ${className}`}>{children}</p>
+    <p className={`font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-secondary ${className}`}>{children}</p>
   );
 }
 
@@ -21,7 +21,7 @@ export function Byline({ story, className = "" }: { story: Story; className?: st
   return <p className={`text-[13px] text-gn-500 ${className}`}>{parts.join(" · ")}</p>;
 }
 
-/** Heavy rule + label, the standard magazine section opener. `dark` is for sections on a dark background. */
+/** Compact label for editorial sections. `dark` is for sections on a dark background. */
 export function SectionHeader({
   title,
   href,
