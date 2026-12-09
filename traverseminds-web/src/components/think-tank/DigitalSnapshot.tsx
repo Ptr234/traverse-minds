@@ -6,7 +6,7 @@ import { TrendChart } from "./TrendChart";
 const HEADLINE_IDS = ["IT.NET.USER.ZS", "IT.CEL.SETS.P2", "FX.OWN.TOTL.ZS", "EG.ELC.ACCS.ZS"];
 const COMPARE_IDS = ["IT.NET.USER.ZS", "IT.CEL.SETS.P2", "IT.NET.BBND.P2", "EG.ELC.ACCS.ZS"];
 
-const ACCENT = "#ff4c00";
+const ACCENT = "#17568a";
 const PEER = "#c1c4c9";
 
 function ComparisonBars({ indicator }: { indicator: IndicatorData }) {

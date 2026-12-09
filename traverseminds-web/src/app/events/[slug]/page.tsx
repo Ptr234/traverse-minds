@@ -125,7 +125,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </header>
 
         <figure className="container-max mt-5 sm:mt-7">
-          <div className="relative aspect-[16/9] max-h-[680px] overflow-hidden bg-[linear-gradient(135deg,#212429_0%,#313439_58%,#c43a00_160%)] sm:aspect-[2/1]">
+          <div className="relative aspect-[16/9] max-h-[680px] overflow-hidden bg-[linear-gradient(135deg,#212429_0%,#313439_58%,#123d63_160%)] sm:aspect-[2/1]">
             {event.thumbnailUrl && <Image src={event.thumbnailUrl} alt={title} fill priority className="object-cover" sizes="(max-width: 1280px) 100vw, 1240px" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" aria-hidden="true" />
             <figcaption className="absolute bottom-4 left-4 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-white sm:bottom-6 sm:left-6">{formatStoryDate(event.date)}{event.location ? ` · ${event.location}` : ""}</figcaption>

@@ -39,7 +39,7 @@ function EventCard({ story }: { story: Story }) {
         {story.image ? (
           <Image src={story.image} alt={story.imageAlt ?? ""} fill className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, (max-width: 1100px) 50vw, 33vw" />
         ) : (
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,#212429_0%,#313439_58%,#c43a00_160%)]" aria-hidden="true" />
+          <div className="absolute inset-0 bg-[linear-gradient(135deg,#212429_0%,#313439_58%,#123d63_160%)]" aria-hidden="true" />
         )}
         <span className="absolute left-4 top-4 bg-white px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-black">{formatStoryDate(story.date)}</span>
       </Link>

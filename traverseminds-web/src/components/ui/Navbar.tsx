@@ -55,7 +55,7 @@ export function Navbar() {
   // URLs end in a slash (trailingSlash export); a section also counts as current on its subpages
   const path = (pathname ?? "/").replace(/(.)\/$/, "$1");
   const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
-  const brandAccent = isCurrent("/literacy") ? "#17568a" : "#ff4c00";
+  const brandAccent = "#17568a";
   const [prevPathname, setPrevPathname] = useState(pathname);
 
   if (pathname !== prevPathname) {
@@ -147,7 +147,7 @@ export function Navbar() {
           {/* ── LEFT SEGMENT: Logo button (64x56) ── */}
           <Link
             href="/"
-            className="shrink-0 flex items-center justify-center hover:bg-[rgba(0,0,0,0.6)]!"
+            className="site-mark shrink-0 flex items-center justify-center hover:bg-[rgba(0,0,0,0.6)]!"
             style={{ ...glassStyle, width: 64, height: 56, pointerEvents: "auto" }}
           >
             <Image

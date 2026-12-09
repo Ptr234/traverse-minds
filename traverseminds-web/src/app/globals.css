@@ -22,13 +22,14 @@
   /* ── Mapped Design Tokens ── */
   --color-primary: #212429;
   --color-primary-light: #313439;
-  --color-accent: #ff4c00;
-  --color-accent-hover: #ff5c00;
-  /* Deeper orange for small text on light backgrounds: #ff4c00 is only 3.3:1 there, this is 5.3:1 */
-  --color-accent-ink: #c43a00;
-  /* Orange behind white button text: the brightest shade that still passes AA with white (4.7:1) */
-  --color-accent-strong: #d43f00;
-  --color-accent-muted: rgba(255, 76, 0, 0.15);
+  --color-accent: #17568a;
+  --color-accent-hover: #206fa8;
+  /* Deep blue keeps small accent text readable on light surfaces. */
+  --color-accent-ink: #123d63;
+  /* Deep blue fills maintain strong contrast with white button labels. */
+  --color-accent-strong: #123d63;
+  --color-accent-muted: rgba(23, 86, 138, 0.15);
+  --color-accent-on-dark: #69b5ed;
   --color-emerald: #2b9239;
   --color-emerald-muted: rgba(43, 146, 57, 0.15);
 
@@ -45,7 +46,7 @@
   /* Borders */
   --color-border-light: rgba(0, 0, 0, 0.08);
   --color-border-dark: rgba(255, 255, 255, 0.08);
-  --color-border-accent: rgba(255, 76, 0, 0.3);
+  --color-border-accent: rgba(23, 86, 138, 0.3);
 
   /* Legacy brand colors — kept for other pages */
   --color-brand-green: #022c22;
@@ -93,20 +94,21 @@
   }
 }
 
-/* Literacy page: blue leads; a restrained green marker supports the learning theme. */
-.literacy-page {
-  --color-accent: #17568a;
-  --color-accent-hover: #123d63;
-  --color-accent-ink: #123d63;
-  --color-accent-strong: #123d63;
-  --color-accent-muted: rgba(23, 86, 138, 0.12);
-  --color-border-accent: rgba(23, 86, 138, 0.28);
-}
-
 .literacy-hero {
   overflow: hidden;
   background: linear-gradient(115deg, #f2f7fb 0%, #f7f9fb 58%, #e9f1f7 100%);
   border-bottom: 1px solid #dce6ee;
+}
+.site-mark { position: relative; }
+.site-mark::after {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-emerald);
+  content: "";
 }
 .literacy-hero-grid {
   display: grid;
@@ -155,7 +157,7 @@
 .literacy-primary-action:hover { background: #123d63; }
 .literacy-secondary-action { border: 1px solid #b8cad9; color: #123d63; background: rgba(255,255,255,.65); }
 .literacy-secondary-action:hover { border-color: #17568a; background: white; }
-.literacy-primary-action:focus-visible, .literacy-secondary-action:focus-visible { outline: 3px solid #23834a; outline-offset: 3px; }
+.literacy-primary-action:focus-visible, .literacy-secondary-action:focus-visible { outline: 3px solid var(--color-emerald); outline-offset: 3px; }
 .literacy-hero-note { margin-top: 20px; color: #627486; font-size: 13px; line-height: 1.5; }
 .literacy-hero-visual {
   position: relative;
@@ -181,12 +183,6 @@
 .literacy-image-caption strong, .literacy-image-caption small { display: block; }
 .literacy-image-caption strong { font: 600 17px/1.3 var(--font-serif), Georgia, serif; }
 .literacy-image-caption small { margin-top: 3px; color: rgba(255,255,255,.78); font-size: 12px; }
-.literacy-page .bg-black[aria-pressed="true"] { background-color: #17568a; }
-.literacy-page button.bg-\[\#313439\] { background-color: #17568a; }
-.literacy-page button.bg-\[\#313439\]:hover { background-color: #123d63; }
-.literacy-page .bg-accent.text-white:hover { background-color: #123d63; }
-.literacy-page .bg-bg-dark .text-accent { color: #69b5ed; }
-
 @media (min-width: 900px) {
   .literacy-hero-grid { grid-template-columns: 1.05fr .95fr; }
 }
@@ -535,7 +531,7 @@ select:focus-visible,
 textarea:focus-visible {
   outline: none;
   border-color: var(--color-accent) !important;
-  box-shadow: 0 0 0 3px rgba(255, 76, 0, 0.15);
+  box-shadow: 0 0 0 3px rgba(23, 86, 138, 0.15);
 }
 
 .skip-link {
@@ -569,8 +565,8 @@ a, button, [role="button"], summary, label[for] {
   50% { opacity: 0; }
 }
 @keyframes tech-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(255, 76, 0, 0.6); }
-  100% { box-shadow: 0 0 0 8px rgba(255, 76, 0, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(23, 86, 138, 0.6); }
+  100% { box-shadow: 0 0 0 8px rgba(23, 86, 138, 0); }
 }
 
 /* Fine blueprint grid, fading out towards the edges */
@@ -657,30 +653,28 @@ a, button, [role="button"], summary, label[for] {
   animation: tech-pulse 1.6s ease-out infinite;
 }
 
-/* Orange text at body and label sizes (links, kickers, section labels, meta) uses the deeper
-   orange on light backgrounds so it passes WCAG AA. Orange words inside headings are large enough
-   for the brand orange, and on dark backgrounds the brand orange already has enough contrast. */
+/* Small accent text uses the deeper blue on light surfaces; dark sections get a lighter blue. */
 .text-accent:not(:is(h1, h2, h3, h1 *, h2 *, h3 *)) {
   color: var(--color-accent-ink);
 }
 :is(.text-white, .bg-bg-dark, .bg-primary, .bg-black, .bg-accent) .text-accent {
-  color: var(--color-accent);
+  color: var(--color-accent-on-dark);
 }
 
-/* White text on an orange fill (buttons, the Subscribe button, selected filters, ticker label) */
+/* White text on blue fills uses the deeper shade for accessible contrast. */
 .bg-accent.text-white {
   background-color: var(--color-accent-strong);
 }
 .bg-accent.text-white:hover {
-  background-color: #b33500;
+  background-color: #123d63;
 }
 
-/* The default (dark grey) primary button disappears on dark sections; use the accessible orange there */
+/* The default (dark grey) primary button disappears on dark sections; use the accessible blue. */
 :is(.bg-bg-dark, .bg-primary) .bg-\[\#313439\] {
   background-color: var(--color-accent-strong);
 }
 :is(.bg-bg-dark, .bg-primary) .bg-\[\#313439\]:hover {
-  background-color: #b33500;
+  background-color: #123d63;
 }
 
 /* ═══════════════════════════════════════════════════

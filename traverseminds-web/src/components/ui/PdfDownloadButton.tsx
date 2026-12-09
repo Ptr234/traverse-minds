@@ -6,7 +6,7 @@ import { Download } from "lucide-react";
 interface PdfDownloadButtonProps {
   pdfUrl: string;
   filename: string;
-  /** "card" = small pill for report cards; "prominent" = full orange button for detail page */
+  /** "card" = small pill for report cards; "prominent" = full blue button for detail page */
   variant?: "card" | "prominent";
 }
 
@@ -41,7 +41,7 @@ export function PdfDownloadButton({ pdfUrl, filename, variant = "card" }: PdfDow
         onClick={handleDownload}
         disabled={loading}
         className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white shrink-0"
-        style={{ background: "#ff4c00", borderRadius: 0, cursor: loading ? "wait" : "pointer", border: "none" }}
+        style={{ background: "#17568a", borderRadius: 0, cursor: loading ? "wait" : "pointer", border: "none" }}
       >
         <Download className="h-4 w-4" />
         {loading ? "Downloading…" : "Download PDF"}

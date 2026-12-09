@@ -20,8 +20,7 @@ export function SectionBar({ belowHero = false }: { belowHero?: boolean }) {
 
   return (
     <div className={`container-max w-full ${belowHero ? "pt-10" : "pt-28 lg:pt-32"}`}>
-      <div className="border-t-[3px] border-black">
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-black/15 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
           <p className="flex min-w-[14ch] items-center gap-2 font-mono text-[12px] text-gn-400" suppressHydrationWarning>
             <span className="live-dot" aria-hidden />
             {today}
@@ -41,7 +40,6 @@ export function SectionBar({ belowHero = false }: { belowHero?: boolean }) {
           <a href="#newsletter" className="hidden md:inline-block bg-accent px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider text-white hover:bg-accent-hover">
             Subscribe
           </a>
-        </div>
       </div>
     </div>
   );

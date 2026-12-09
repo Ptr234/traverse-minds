@@ -5,7 +5,7 @@ import type { TrendSeries } from "@/lib/worldbank";
 
 const M = { top: 16, right: 104, bottom: 32, left: 40 };
 
-const HIGHLIGHT = "#ff4c00";
+const HIGHLIGHT = "#17568a";
 const PEER = "#919499";
 
 type Props = { series: TrendSeries[]; highlight: string; unit: string; suffix?: string };

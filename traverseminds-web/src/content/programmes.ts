@@ -34,7 +34,7 @@ export const programmes: Programme[] = [
     ],
     image: "/imagestouse/Digital Literacy.jpeg",
     secondaryImage: "/imagestouse/use/learn.jpg",
-    color: "#ff4c00"
+    color: "#17568a"
   },
   {
     id: "2",
@@ -55,7 +55,7 @@ export const programmes: Programme[] = [
     ],
     image: "/imagestouse/bfe.jpeg",
     secondaryImage: "/imagestouse/use/learn (1).jpg",
-    color: "#ff4c00"
+    color: "#17568a"
   },
   {
     id: "3",
@@ -76,7 +76,7 @@ export const programmes: Programme[] = [
     ],
     image: "/imagestouse/tra.jpeg",
     secondaryImage: "/imagestouse/use/learn (2).jpg",
-    color: "#ff4c00"
+    color: "#17568a"
   },
   {
     id: "4",
@@ -97,6 +97,6 @@ export const programmes: Programme[] = [
     ],
     image: "/imagestouse/cyber.jpg",
     secondaryImage: "/imagestouse/use/learn (3).jpg",
-    color: "#ff4c00"
+    color: "#17568a"
   }
 ];

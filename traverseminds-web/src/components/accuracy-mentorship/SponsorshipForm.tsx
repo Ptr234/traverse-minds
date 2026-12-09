@@ -18,7 +18,7 @@ interface SponsorshipFormData {
 
 const inp = (err: boolean) =>
   cn(
-    "h-12 w-full rounded-sm border bg-white px-4 text-base outline-none transition-all placeholder:text-gray-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500",
+    "h-12 w-full rounded-sm border bg-white px-4 text-base outline-none transition-all placeholder:text-gray-400 focus:border-blue-700 focus:ring-1 focus:ring-blue-700",
     err ? "border-red-500" : "border-gray-300"
   );
 
@@ -186,7 +186,7 @@ export function SponsorshipForm() {
         <textarea
           placeholder="Tell us about your sponsorship interests and any questions..."
           className={cn(
-            "w-full rounded-sm border bg-white px-4 py-3 text-base outline-none transition-all placeholder:text-gray-400 focus:border-orange-500 focus:ring-1 focus:ring-orange-500",
+            "w-full rounded-sm border bg-white px-4 py-3 text-base outline-none transition-all placeholder:text-gray-400 focus:border-blue-700 focus:ring-1 focus:ring-blue-700",
             errors.message ? "border-red-500" : "border-gray-300"
           )}
           rows={4}

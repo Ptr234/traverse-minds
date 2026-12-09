@@ -41,7 +41,7 @@ export function RegistrationSections() {
         <SectionReveal variant="fade-up" staggerChildren={0.1} className="mb-16 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
           <RevealItem variant="scale-fade">
             <div className="bg-white p-8 border" style={{ borderColor: "rgba(0,0,0,0.1)", borderRadius: 0 }}>
-              <div className="h-10 w-10 flex items-center justify-center mb-4" style={{ background: "#ff4c00", borderRadius: 4 }}>
+              <div className="h-10 w-10 flex items-center justify-center mb-4" style={{ background: "#17568a", borderRadius: 4 }}>
                 <Users className="h-6 w-6 text-white" />
               </div>
               <h4 className="font-display text-lg font-bold mb-2" style={{ color: "#000" }}>
@@ -61,7 +61,7 @@ export function RegistrationSections() {
 
           <RevealItem variant="scale-fade">
             <div className="bg-white p-8 border" style={{ borderColor: "rgba(0,0,0,0.1)", borderRadius: 0 }}>
-              <div className="h-10 w-10 flex items-center justify-center mb-4" style={{ background: "#ff4c00", borderRadius: 4 }}>
+              <div className="h-10 w-10 flex items-center justify-center mb-4" style={{ background: "#17568a", borderRadius: 4 }}>
                 <Building2 className="h-6 w-6 text-white" />
               </div>
               <h4 className="font-display text-lg font-bold mb-2" style={{ color: "#000" }}>

@@ -57,7 +57,7 @@ export function ReportDownloadForm({ reports }: Props) {
   if (status === "success") {
     return (
       <div className="border border-white/6 bg-surface-dark-elevated p-8 text-center" style={{ borderRadius: 0 }}>
-        <CheckCircle2 className="mx-auto mb-4 h-10 w-10" style={{ color: "#ff4c00" }} />
+        <CheckCircle2 className="mx-auto mb-4 h-10 w-10" style={{ color: "#17568a" }} />
         <h3 className="font-display text-lg font-bold text-white">Check your inbox.</h3>
         <p className="mt-2 text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
           We have sent <span className="text-white/70 italic">{selected?.title}</span> to{" "}

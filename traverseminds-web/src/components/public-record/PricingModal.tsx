@@ -126,7 +126,7 @@ export function PricingModal({ plan, billing, onClose }: Props) {
                   <button
                     onClick={onClose}
                     className="mt-8 text-sm font-semibold"
-                    style={{ color: "#ff4c00" }}
+                    style={{ color: "#17568a" }}
                   >
                     Close
                   </button>
@@ -138,20 +138,20 @@ export function PricingModal({ plan, billing, onClose }: Props) {
                     className="px-8 pt-8 pb-6"
                     style={{
                       borderBottom: "1px solid rgba(0,0,0,0.07)",
-                      background: plan.featured ? "linear-gradient(135deg, #fff8f6 0%, #fff 100%)" : undefined,
+                      background: plan.featured ? "linear-gradient(135deg, #f2f7fb 0%, #fff 100%)" : undefined,
                       borderRadius: 0,
                     }}
                   >
                     {plan.featured && (
                       <span
                         className="mb-3 inline-block px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white"
-                        style={{ background: "#ff4c00", borderRadius: 999 }}
+                        style={{ background: "#17568a", borderRadius: 999 }}
                       >
                         Most Popular
                       </span>
                     )}
                     <div className="flex items-baseline gap-1">
-                      <span className="font-display text-3xl font-bold" style={{ color: "#ff4c00" }}>
+                      <span className="font-display text-3xl font-bold" style={{ color: "#17568a" }}>
                         {plan.price}
                       </span>
                       <span className="text-sm" style={{ color: "#6b6e73" }}>{plan.period}</span>
@@ -162,7 +162,7 @@ export function PricingModal({ plan, billing, onClose }: Props) {
                     <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5">
                       {plan.features.map((f) => (
                         <li key={f} className="flex items-center gap-1.5 text-xs" style={{ color: "#515459" }}>
-                          <div className="h-1 w-1 rounded-full shrink-0" style={{ background: "#ff4c00" }} />
+                          <div className="h-1 w-1 rounded-full shrink-0" style={{ background: "#17568a" }} />
                           {f}
                         </li>
                       ))}

@@ -137,7 +137,7 @@ function toProgramme(doc: ProgrammeDoc): Programme {
     learningOutcomes: doc.learningOutcomes?.length ? doc.learningOutcomes : fallback?.learningOutcomes ?? [],
     image: photo(doc.featuredImage, 1600, fallback?.image ?? PROGRAMMES[0].image),
     secondaryImage: photo(doc.secondaryImage, 1200, fallback?.secondaryImage ?? PROGRAMMES[0].secondaryImage),
-    color: fallback?.color ?? "#ff4c00",
+    color: fallback?.color ?? "#17568a",
   };
 }
 

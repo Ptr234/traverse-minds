@@ -103,7 +103,7 @@ function MapInner({
             if (!coords) return null;
 
             const isPipeline = country.status === "pipeline";
-            const fillColor  = isPipeline ? "#94a3b8" : "#ff4c00";
+            const fillColor  = isPipeline ? "#94a3b8" : "#17568a";
             const ringColor  = isPipeline ? "rgba(255,255,255,0.4)" : "rgba(255,255,255,0.9)";
 
             return (
@@ -122,7 +122,7 @@ function MapInner({
                     const marker = e.target as L.CircleMarker;
                     marker.setStyle({
                       color: "#ffffff",
-                      fillColor: isPipeline ? "#64748b" : "#ff4c00",
+                      fillColor: isPipeline ? "#64748b" : "#17568a",
                       fillOpacity: 1,
                       weight: 3,
                     });
@@ -142,7 +142,7 @@ function MapInner({
               >
                 <Tooltip direction="top" offset={[0, -12]} opacity={1}>
                   <div style={{ minWidth: 120, padding: "2px 0" }}>
-                    <p style={{ margin: 0, fontWeight: 700, fontSize: 13, color: isPipeline ? "#515459" : "#ff4c00", fontFamily: "Arial,sans-serif" }}>
+                    <p style={{ margin: 0, fontWeight: 700, fontSize: 13, color: isPipeline ? "#515459" : "#17568a", fontFamily: "Arial,sans-serif" }}>
                       {country.name}
                     </p>
                     <p style={{ margin: "3px 0 0", fontSize: 12, color: "#333", fontFamily: "Arial,sans-serif" }}>

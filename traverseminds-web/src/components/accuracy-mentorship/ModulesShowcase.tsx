@@ -114,7 +114,7 @@ export function ModulesShowcase() {
                 <div
                   className="h-10 w-10 flex items-center justify-center font-bold text-white text-sm mb-4 shrink-0"
                   style={{
-                    background: "#ff4c00",
+                    background: "#17568a",
                     borderRadius: 4
                   }}
                 >
@@ -127,7 +127,7 @@ export function ModulesShowcase() {
 
                 <p
                   className="text-xs font-semibold mb-3"
-                  style={{ color: "#ff4c00" }}
+                  style={{ color: "#17568a" }}
                 >
                   {module.theme}
                 </p>

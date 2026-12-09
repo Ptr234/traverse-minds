@@ -40,7 +40,7 @@ export function LegalReference({
               <RevealItem key={a.question} variant="fade-up">
                 <article style={{ padding: "24px 0", borderTop: "1px solid rgba(0,0,0,0.1)", height: "100%" }}>
                   <h3 style={{ fontSize: 18, fontWeight: 500, color: "#000", lineHeight: 1.3 }}>{a.question}</h3>
-                  <blockquote style={{ margin: "12px 0 0", paddingLeft: 16, borderLeft: "2px solid #ff4c00", fontSize: 14, color: "#515459", lineHeight: 1.6 }}>
+                  <blockquote style={{ margin: "12px 0 0", paddingLeft: 16, borderLeft: "2px solid #17568a", fontSize: 14, color: "#515459", lineHeight: 1.6 }}>
                     {a.excerpt}
                   </blockquote>
                   <a
